@@ -47,7 +47,9 @@ struct Panel: View {
                     Text("No new activity").font(.headline)
                     Text("Watching for comments, approvals, mentions and review requests.")
                         .foregroundStyle(.secondary).multilineTextAlignment(.center)
-                }.padding(28)
+                }
+                .padding(28)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) {
@@ -56,7 +58,7 @@ struct Panel: View {
                             Divider().padding(.leading, 36)
                         }
                     }
-                }.frame(height: 350)
+                }
             }
             if !radar.errors.isEmpty && !repos {
                 Button("Check failed for \(radar.errors.count) repositories · View details") { managing = true }
@@ -78,7 +80,9 @@ struct Panel: View {
                 Button("Quit") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
             }.padding(12)
         }
-        .frame(width: 380)
+        // MenuBarExtra keeps its window height when switching views.
+        // Let each screen fill that window and scroll its own content.
+        .frame(width: 380, height: 500)
         .background(Color(nsColor: .windowBackgroundColor.withAlphaComponent(1)).ignoresSafeArea())
     }
 

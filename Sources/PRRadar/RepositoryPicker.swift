@@ -84,7 +84,6 @@ struct RepositoryPicker: View {
                     }
                 }.padding(.horizontal, 3)
             }
-            .frame(height: 260)
             .overlay {
                 if visible.isEmpty {
                     Text(loading ? "Loading repositories…" : "No repositories found")
