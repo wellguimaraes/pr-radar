@@ -44,7 +44,9 @@ The first check includes open work and merges from the past week. Merged PRs sta
 
 ## How checks work
 
-PR Radar checks on launch and waits a minute between scans. Click the refresh button to check sooner. It reads PR timelines and inline review comments, including activity on PRs merged or closed between checks. Each repository resumes from its last successful check after sleep, downtime, or an API error. If a check fails, click the warning in the footer to see details in **Repositories**.
+PR Radar checks on launch and waits a minute between scans. The header shows the last check time beside the refresh button. Click refresh to check sooner. If a check fails, click the warning beside refresh to see details in **Repositories**.
+
+PR Radar reads PR timelines and inline review comments, including activity on PRs merged or closed between checks. Each repository resumes from its last successful check after sleep, downtime, or an API error.
 
 The watchlist, PR list and archive, check times, and latest 100 matching events are stored in local macOS preferences. Entries include PR titles, authors of events, and links. Comment bodies are processed in memory. Private PR titles may appear in notification previews.
 

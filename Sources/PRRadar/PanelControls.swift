@@ -28,6 +28,7 @@ struct RadarMark: View {
 struct PanelHeader: View {
     @ObservedObject var radar: Radar
     @Binding var tab: PanelTab
+    let openRepositories: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -35,6 +36,11 @@ struct PanelHeader: View {
                 RadarMark()
                 Text("PR Radar").font(.system(size: 17, weight: .bold)).tracking(-0.4)
                 Spacer()
+                checkStatus
+                    .font(.system(size: 12))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
                 Button { Task { await radar.refresh() } } label: {
                     if radar.busy { LoadingIcon() }
                     else { LucideIcon(.rotateCW) }
@@ -67,6 +73,30 @@ struct PanelHeader: View {
         }
         .background(Color.panelSurface)
         .overlay(alignment: .bottom) { Divider().opacity(0.65) }
+    }
+
+    @ViewBuilder private var checkStatus: some View {
+        if !radar.errors.isEmpty {
+            Button(action: openRepositories) {
+                HStack(spacing: 5) {
+                    LucideIcon(.triangleAlert, size: .detail).foregroundStyle(.orange)
+                    Text(radar.errors.count == 1 ? "1 check failed" : "\(radar.errors.count) checks failed")
+                    LucideIcon(.chevronRight, size: .badge)
+                }
+            }
+            .buttonStyle(PanelButtonStyle())
+            .help("View failed checks in Repositories")
+        } else if radar.busy {
+            HStack(spacing: 6) {
+                Circle().fill(Color.panelAccent).frame(width: 7, height: 7)
+                Text("Checking…")
+            }
+        } else if let date = radar.inbox.watches.compactMap(\.lastCheck).min() {
+            HStack(spacing: 6) {
+                Circle().fill(.green).frame(width: 7, height: 7)
+                Text("Checked \(date, style: .time)")
+            }
+        }
     }
 }
 
@@ -110,11 +140,6 @@ struct PanelFooter: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            checkStatus
-                .font(.system(size: 12))
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
             Spacer(minLength: 0)
             if showingEvents && !radar.inbox.unread.isEmpty {
                 Button(action: radar.markAllRead) {
@@ -151,34 +176,6 @@ struct PanelFooter: View {
         .padding(.vertical, 9)
         .background(Color.panelSurface)
         .overlay(alignment: .top) { Divider().opacity(0.65) }
-    }
-
-    @ViewBuilder private var checkStatus: some View {
-        if !radar.errors.isEmpty, let openRepositories {
-            Button(action: openRepositories) {
-                HStack(spacing: 5) {
-                    LucideIcon(.triangleAlert, size: .detail).foregroundStyle(.orange)
-                    Text(radar.errors.count == 1 ? "1 check failed" : "\(radar.errors.count) checks failed")
-                    LucideIcon(.chevronRight, size: .badge)
-                }
-            }
-            .help("View failed checks in Repositories")
-        } else if radar.busy {
-            HStack(spacing: 6) {
-                Circle().fill(Color.panelAccent).frame(width: 7, height: 7)
-                Text("Checking…")
-            }
-        } else if !radar.errors.isEmpty {
-            HStack(spacing: 5) {
-                LucideIcon(.triangleAlert, size: .detail)
-                Text("Check failed")
-            }
-        } else if let date = radar.inbox.watches.compactMap(\.lastCheck).min() {
-            HStack(spacing: 6) {
-                Circle().fill(.green).frame(width: 7, height: 7)
-                Text("Checked \(date, style: .time)")
-            }
-        }
     }
 }
 
