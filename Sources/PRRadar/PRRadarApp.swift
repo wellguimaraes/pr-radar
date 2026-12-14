@@ -77,7 +77,9 @@ struct Panel: View {
                 }
                 Button("Quit") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
             }.padding(12)
-        }.frame(width: 380)
+        }
+        .frame(width: 380)
+        .background(Color(nsColor: .windowBackgroundColor.withAlphaComponent(1)).ignoresSafeArea())
     }
 
     private func row(_ event: Activity) -> some View {
