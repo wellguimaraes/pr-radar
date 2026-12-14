@@ -3,14 +3,14 @@ import RadarCore
 
 struct PullCardList: View {
     @ObservedObject var radar: Radar
-    let cards: [ActivityCard]
+    let stacks: [PullStack]
     let showArchive: Bool
 
     var body: some View {
         ShadowScrollView {
             LazyVStack(spacing: 10) {
-                ForEach(cards) { card in
-                    PullCard(radar: radar, card: card, showArchive: showArchive)
+                ForEach(stacks) { stack in
+                    PullCard(radar: radar, stack: stack, showArchive: showArchive)
                 }
             }
             .padding(.horizontal, 12)
@@ -22,20 +22,64 @@ struct PullCardList: View {
 
 private struct PullCard: View {
     @ObservedObject var radar: Radar
-    let card: ActivityCard
+    let stack: PullStack
     let showArchive: Bool
-
-    private var repositoryName: String {
-        guard let name = card.repository.split(separator: "/").last else { return card.repository }
-        let suffix = "/" + name.lowercased()
-        let ambiguous = radar.inbox.watches.contains {
-            $0.id != card.repository && $0.id.lowercased().hasSuffix(suffix)
-        }
-        return ambiguous ? card.repository : String(name)
-    }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        let stacked = stack.cards.count > 1
+        VStack(alignment: .leading, spacing: 0) {
+            if stacked, let first = stack.cards.first {
+                HStack {
+                    RepositoryLabel(repository: first.repository, watches: radar.inbox.watches)
+                    Spacer()
+                    Label("Stack of \(stack.cards.count)", systemImage: "square.stack")
+                        .font(.callout).foregroundStyle(.secondary).fixedSize()
+                }
+                .padding(.horizontal, 14).padding(.top, 12)
+            }
+            ForEach(stack.cards) { card in
+                if card.id != stack.cards.first?.id { Divider() }
+                PullSection(radar: radar, card: card, stacked: stacked, showArchive: showArchive)
+            }
+        }
+        .background(Color(nsColor: .controlBackgroundColor), in: shape)
+        .overlay(shape.strokeBorder(.primary.opacity(0.09)))
+    }
+}
+
+private struct RepositoryLabel: View {
+    let repository: String
+    let watches: [Watch]
+
+    private var repositoryName: String {
+        guard let name = repository.split(separator: "/").last else { return repository }
+        let suffix = "/" + name.lowercased()
+        let ambiguous = watches.contains {
+            $0.id != repository && $0.id.lowercased().hasSuffix(suffix)
+        }
+        return ambiguous ? repository : String(name)
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "book.closed")
+            Text(repositoryName)
+                .font(.system(size: 15))
+                .lineLimit(1).truncationMode(.middle)
+        }
+        .foregroundStyle(.secondary)
+        .help(repository)
+    }
+}
+
+private struct PullSection: View {
+    @ObservedObject var radar: Radar
+    let card: ActivityCard
+    let stacked: Bool
+    let showArchive: Bool
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 7) {
                 if let url = card.url {
@@ -46,24 +90,17 @@ private struct PullCard: View {
                     .accessibilityLabel("\(card.repository) #\(String(card.number)) \(card.title)")
                     .accessibilityValue(Text(verbatim: card.pull?.status ?? ""))
                 }
-                HStack(spacing: 5) {
-                    Image(systemName: "person")
-                    Text(card.role).fixedSize()
-                    if let author = card.otherAuthor {
-                        Text("·")
-                        Text("PR by @\(author)")
-                            .lineLimit(1).truncationMode(.middle)
-                            .help("PR author: @\(author)")
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        role.fixedSize()
+                        Spacer(minLength: 0)
+                        actions
                     }
-                    Spacer(minLength: 0)
-                    if showArchive, let pull = card.pull, pull.merged {
-                        Button(card.archived ? "Restore" : "Archive") {
-                            radar.archive(pull, repository: card.repository, archived: !card.archived)
-                        }.controlSize(.small).fixedSize()
+                    VStack(alignment: .leading, spacing: 6) {
+                        role
+                        actions
                     }
                 }
-                .font(.callout)
-                .foregroundStyle(.secondary)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
@@ -81,34 +118,54 @@ private struct PullCard: View {
                 .padding(.vertical, 5)
             }
         }
-        .background(Color(nsColor: .controlBackgroundColor), in: shape)
-        .overlay(shape.strokeBorder(.primary.opacity(0.09)))
+    }
+
+    private var role: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "person")
+            Text(card.role).fixedSize()
+            if let author = card.otherAuthor {
+                Text("·")
+                Text("PR by @\(author)")
+                    .lineLimit(1).truncationMode(.middle)
+                    .help("PR author: @\(author)")
+            }
+        }
+        .font(.callout)
+        .foregroundStyle(.secondary)
+    }
+
+    @ViewBuilder private var actions: some View {
+        if let pull = card.pull {
+            HStack(spacing: 8) {
+                if stacked { StatusBadge(pull: pull) }
+                if showArchive && pull.merged {
+                    Button(card.archived ? "Restore" : "Archive") {
+                        radar.archive(pull, repository: card.repository, archived: !card.archived)
+                    }.controlSize(.small).fixedSize()
+                }
+            }
+        }
     }
 
     private var heading: some View {
         let number = Text("#\(String(card.number))").foregroundColor(.secondary)
         return VStack(alignment: .leading, spacing: 7) {
-            HStack(spacing: 6) {
-                Image(systemName: "book.closed")
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                Text(repositoryName)
-                    .lineLimit(1).truncationMode(.middle)
-                    .foregroundStyle(.secondary)
-                    .help(card.repository)
-                Spacer(minLength: 0)
-                if let pull = card.pull {
-                    StatusBadge(pull: pull)
+            if !stacked {
+                HStack(spacing: 6) {
+                    RepositoryLabel(repository: card.repository, watches: radar.inbox.watches)
+                    Spacer(minLength: 0)
+                    if let pull = card.pull { StatusBadge(pull: pull) }
                 }
             }
             Text("\(number) \(card.title)")
-                .fontWeight(.semibold)
+                .font(.system(size: 15, weight: .semibold))
                 .multilineTextAlignment(.leading)
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
                 .help(card.title)
         }
-        .font(.system(size: 15))
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }
 }

@@ -34,7 +34,11 @@ The script builds and signs a local app bundle at `.build/PR Radar.app` and open
 
 **Events** groups notifications by repository and PR. Each event type and actor appears once per card. Click the row to open the newest matching event and mark the group read. The menu bar counts individual unread events. Banners still link to individual events. **Mark all read** keeps the entries in the inbox. These actions only change local read status.
 
-**Pull Requests** shows one row per PR across watched repositories. It includes PRs you authored, are assigned to, have been asked to review, or have reviewed. Cards are ordered by the latest event in the inbox, including merged PRs. PRs without a recorded event follow in order of their last GitHub update. Each row shows your role and the PR’s current status, including draft, review required, changes requested, approved, or merged. The review decision applies to the whole PR. Click the repository name or title to open it in GitHub.
+**Pull Requests** includes PRs you authored, are assigned to, have been asked to review, or have reviewed. Cards are ordered by the latest event in the inbox, including merged PRs. PRs without a recorded event follow in order of their last GitHub update. Each row shows your role and the PR’s current status, including draft, review required, changes requested, approved, or merged. The review decision applies to the whole PR. Click a PR title to open it in GitHub.
+
+**Stacked PRs** share one card in both tabs. PR Radar follows branch dependencies within a repository. When one PR targets another PR’s branch, the base PR appears first, with a separator between PRs. The most recent visible activity determines where the whole stack appears. Each tab keeps its own filters and each PR keeps its own status, events, and archive action.
+
+PRs that simply target the same default branch stay separate. If GitHub retargets a PR after a merge, the grouping follows the new branch relationship. Ambiguous matches stay separate.
 
 The first check includes open work and merges from the past week. Merged PRs stay in the list until you click **Archive**. Choose **Archived** and then **Restore** to bring one back. Archiving affects only the local PR list and leaves event history and GitHub untouched. PRs closed without merging drop off the list.
 

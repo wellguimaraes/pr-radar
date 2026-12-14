@@ -63,7 +63,7 @@ struct Panel: View {
                 .padding(28)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                PullCardList(radar: radar, cards: radar.cards.filter { !$0.rows.isEmpty }, showArchive: false)
+                PullCardList(radar: radar, stacks: PullStack.group(radar.cards) { !$0.rows.isEmpty }, showArchive: false)
             }
             if !radar.errors.isEmpty && !repos {
                 Button("Check failed for \(radar.errors.count) repositories · View details") { managing = true }

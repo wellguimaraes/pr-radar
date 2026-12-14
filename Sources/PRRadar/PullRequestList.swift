@@ -6,7 +6,8 @@ struct PullRequestList: View {
     @State private var archived = false
 
     var body: some View {
-        let visible = radar.cards.filter { $0.pull != nil && $0.archived == archived }
+        let stacks = PullStack.group(radar.cards) { $0.pull != nil && $0.archived == archived }
+        let visible = stacks.flatMap(\.cards)
         let archiveCount = radar.lists.values.reduce(0) { $0 + $1.archived.count }
         VStack(spacing: 0) {
             HStack {
@@ -43,7 +44,7 @@ struct PullRequestList: View {
                     }
                 }.padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                PullCardList(radar: radar, cards: visible, showArchive: true)
+                PullCardList(radar: radar, stacks: stacks, showArchive: true)
                     .id(archived)
             }
         }
