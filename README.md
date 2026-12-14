@@ -25,9 +25,10 @@ The script builds and signs a local app bundle at `.build/PR Radar.app` and open
 ## Watch repositories
 
 1. Click the antenna icon in the menu bar. PR Radar has no Dock icon.
-2. Enter `owner/repo` or paste a GitHub repository URL and click **Add**. Monitoring starts when you add the repository. Older activity stays out of the inbox.
-3. Allow notifications for banners and sounds. The inbox also works with notifications disabled.
-4. Use **Repositories** to add more projects. The minus button stops monitoring a repository and clears its local activity.
+2. Search the list of repositories you own or can access through organizations and collaborations. Watched projects appear first, followed by recently pushed projects. Check as many as you want. Filtering keeps your selections.
+3. Click **Save** to start watching. Only new activity appears. For a project outside the list, paste its GitHub URL or enter `owner/repo`, click **Add**, then **Save**.
+4. Allow notifications for banners and sounds. The inbox also works with notifications disabled.
+5. Open **Repositories** to change your selection. Use the reload button to fetch the latest list. Unchecking a project and saving stops monitoring it and clears its local activity.
 
 The menu bar shows the unread count. Click an entry or banner to open GitHub. **Mark all read** keeps the entries in the inbox. These actions only change local read status.
 
@@ -47,4 +48,4 @@ Run the offline tests with `swift test`. To also exercise the GitHub reader agai
 RADAR_TEST_REPO=owner/repo swift test
 ```
 
-The optional live test reads the last three hours of activity without changing your watchlist or posting anything to GitHub.
+The optional live test lists accessible repositories and reads the last three hours of activity without changing your watchlist or posting anything to GitHub.
