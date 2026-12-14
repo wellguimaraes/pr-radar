@@ -34,7 +34,7 @@ struct Panel: View {
     var body: some View {
         VStack(spacing: 0) {
             PanelHeader(radar: radar, tab: $tab, showingRepositories: repos) {
-                managing.toggle()
+                managing = false
             }
             if repos {
                 RepositoryPicker(radar: radar) { managing = false }
@@ -67,7 +67,7 @@ struct Panel: View {
                 Text(error).font(.caption).foregroundStyle(.red).padding(8)
             }
             PanelFooter(radar: radar, showingEvents: tab == .events && !repos,
-                        showErrors: repos ? nil : { managing = true })
+                        openRepositories: repos ? nil : { managing = true })
         }
         .frame(width: 404, height: panelHeight)
         .onAppear { panelHeight = Self.heightForDisplay() }

@@ -28,7 +28,7 @@ The script builds and signs a local app bundle at `.build/PR Radar.app` and open
 2. Search the list of repositories you own or can access through organizations and collaborations. Repositories are sorted alphabetically by account, then by repository name. Check as many as you want. Filtering keeps your selections.
 3. Click **Save** to start watching. The Events tab starts with new activity. For a project outside the list, paste its GitHub URL or enter `owner/repo`, click **Add**, then **Save**.
 4. Allow notifications to get a macOS banner and a short two-note chime for each new event. Click the bell in the footer to send a test notification. If alerts or sounds are off, use **Open Settings** to change them for PR Radar. The inbox still works when notifications are disabled.
-5. Open **Repositories** to change your selection. Use the reload button to fetch the latest list. Unchecking a project and saving stops monitoring it and clears its local activity, PR list, and archive.
+5. Click the folder icon next to the bell in the footer to open **Repositories** and change your selection. Use the reload button to fetch the latest list. Unchecking a project and saving stops monitoring it and clears its local activity, PR list, and archive.
 
 ## Events and pull requests
 

@@ -34,7 +34,7 @@ struct PanelHeader: View {
     @ObservedObject var radar: Radar
     @Binding var tab: PanelTab
     let showingRepositories: Bool
-    let toggleRepositories: () -> Void
+    let cancelRepositories: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -53,11 +53,8 @@ struct PanelHeader: View {
                     .disabled(radar.busy)
                     .accessibilityLabel("Check now")
                     .help("Check now")
-                    Button(action: toggleRepositories) {
-                        Label("Repositories", systemImage: "folder")
-                    }.buttonStyle(PanelButtonStyle(outlined: true))
                 } else if !radar.inbox.watches.isEmpty {
-                    Button("Cancel", action: toggleRepositories)
+                    Button("Cancel", action: cancelRepositories)
                         .buttonStyle(PanelButtonStyle(outlined: true))
                 }
             }
@@ -142,7 +139,11 @@ private struct PanelTabs: View {
 struct PanelFooter: View {
     @ObservedObject var radar: Radar
     let showingEvents: Bool
-    let showErrors: (() -> Void)?
+    let openRepositories: (() -> Void)?
+
+    private static let repositoriesIcon = Bundle.main.url(forResource: "folder-git-2", withExtension: "svg")
+        .flatMap { NSImage(contentsOf: $0) }
+        .map { Image(nsImage: $0) } ?? Image(systemName: "folder")
 
     var body: some View {
         HStack(spacing: 4) {
@@ -159,6 +160,16 @@ struct PanelFooter: View {
                 .buttonStyle(PanelButtonStyle())
                 .foregroundStyle(Color.panelAccent)
                 Divider().frame(height: 16).padding(.horizontal, 3)
+            }
+            if let openRepositories {
+                Button(action: openRepositories) {
+                    Self.repositoriesIcon
+                        .renderingMode(.template)
+                        .resizable()
+                        .frame(width: 17, height: 17)
+                }
+                .help("Repositories")
+                .accessibilityLabel("Repositories")
             }
             Button { Task { await radar.testNotification() } } label: {
                 Image(systemName: "bell")
@@ -180,8 +191,8 @@ struct PanelFooter: View {
     }
 
     @ViewBuilder private var checkStatus: some View {
-        if !radar.errors.isEmpty, let showErrors {
-            Button(action: showErrors) {
+        if !radar.errors.isEmpty, let openRepositories {
+            Button(action: openRepositories) {
                 HStack(spacing: 5) {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                     Text(radar.errors.count == 1 ? "1 check failed" : "\(radar.errors.count) checks failed")
