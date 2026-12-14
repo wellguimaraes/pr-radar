@@ -121,7 +121,7 @@ private struct PullSection: View {
             .padding(.vertical, 12)
 
             if !card.rows.isEmpty {
-                Divider().padding(.horizontal, 14)
+                Divider().opacity(0.5).padding(.horizontal, 14)
                 VStack(spacing: 0) {
                     ForEach(card.rows) { row in
                         ActivityLine(row: row, unread: !radar.inbox.unread.isDisjoint(with: row.ids)) {
