@@ -29,20 +29,23 @@ struct Panel: View {
                 Text("PR Radar").font(.title3.bold())
                 Spacer()
                 if radar.busy { ProgressView().controlSize(.small) }
-                Button { Task { await radar.refresh() } } label: {
-                    Image(systemName: "arrow.clockwise")
-                }.help("Check now").disabled(radar.busy || radar.inbox.watches.isEmpty)
-                Button(managing ? "Done" : "Repositories") { managing.toggle() }
-                    .disabled(radar.inbox.watches.isEmpty)
+                if !repos {
+                    Button { Task { await radar.refresh() } } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }.help("Check now").disabled(radar.busy)
+                    Button("Repositories") { managing = true }
+                } else if !radar.inbox.watches.isEmpty {
+                    Button("Cancel") { managing = false }
+                }
             }.padding(14)
             Divider()
             if repos {
-                repositories
+                RepositoryPicker(radar: radar) { managing = false }
             } else if radar.inbox.activity.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: "tray").font(.largeTitle).foregroundStyle(.secondary)
                     Text("No new activity").font(.headline)
-                    Text("Watching \(radar.inbox.watches.count) repositories for comments, approvals, mentions and review requests.")
+                    Text("Watching for comments, approvals, mentions and review requests.")
                         .foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }.padding(28)
             } else {
@@ -75,40 +78,6 @@ struct Panel: View {
                 Button("Quit") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
             }.padding(12)
         }.frame(width: 380)
-    }
-
-    private var repositories: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Watch a GitHub repository").font(.headline)
-            HStack {
-                TextField("owner/repo or GitHub URL", text: $radar.input)
-                    .onSubmit { Task { await radar.add() } }
-                    .disabled(radar.busy)
-                Button("Add") { Task { await radar.add() } }
-                    .disabled(radar.input.isEmpty || radar.busy)
-            }
-            Text("Only activity after you add a repository appears here.")
-                .font(.caption).foregroundStyle(.secondary)
-            if let error = radar.addingError { Text(error).foregroundStyle(.red) }
-            if !radar.inbox.watches.isEmpty {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(radar.inbox.watches) { watch in
-                            HStack {
-                                Text(watch.id).lineLimit(1).truncationMode(.middle).help(watch.id)
-                                Spacer()
-                                Button { radar.remove(watch.id) } label: {
-                                    Image(systemName: "minus.circle")
-                                }.buttonStyle(.plain).disabled(radar.busy).help("Stop watching and clear activity")
-                            }
-                            if let error = radar.errors[watch.id] {
-                                Text(error).font(.caption).foregroundStyle(.red)
-                            }
-                        }
-                    }.padding(.vertical, 4)
-                }.frame(height: min(250, CGFloat(radar.inbox.watches.count * 30 + radar.errors.count * 90)))
-            }
-        }.padding(14)
     }
 
     private func row(_ event: Activity) -> some View {

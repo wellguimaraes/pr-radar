@@ -22,8 +22,6 @@ final class Radar: NSObject, ObservableObject, UNUserNotificationCenterDelegate 
     @Published private(set) var inbox = Inbox() {
         didSet { UserDefaults.standard.set(try? JSONEncoder().encode(inbox), forKey: Self.key) }
     }
-    @Published var input = ""
-    @Published var addingError: String?
     @Published private(set) var errors: [String: String] = [:]
     @Published private(set) var busy = false
     @Published private(set) var muted = false
@@ -43,33 +41,23 @@ final class Radar: NSObject, ObservableObject, UNUserNotificationCenterDelegate 
         }
     }
 
-    func add() async {
+    func save(_ selected: Set<String>) {
         guard !busy else { return }
-        busy = true
-        addingError = nil
-        let start = Date()
-        do {
-            let repo = try await github.resolve(input)
-            if inbox.watches.contains(where: { $0.id == repo }) {
-                addingError = "Already watching \(repo)."
-            } else {
-                inbox.watches.append(Watch(repository: repo, start: start))
-                input = ""
-                _ = try? await center.requestAuthorization(options: [.alert, .sound])
-            }
-        } catch { addingError = error.localizedDescription }
-        busy = false
-        if addingError == nil { await refresh() }
-    }
-
-    func remove(_ repo: String) {
-        guard !busy else { return }
+        let previous = Set(inbox.watches.map(\.id))
+        let additions = selected.subtracting(previous)
         var next = inbox
-        next.watches.removeAll { $0.id == repo }
-        next.activity.removeAll { $0.repository == repo }
+        next.watches.removeAll { !selected.contains($0.id) }
+        next.watches += additions.sorted().map { Watch(repository: $0) }
+        next.activity.removeAll { !selected.contains($0.repository) }
         next.unread.formIntersection(next.activity.map(\.id))
-        errors[repo] = nil
+        errors = errors.filter { selected.contains($0.key) }
         inbox = next
+        if !additions.isEmpty {
+            Task {
+                _ = try? await center.requestAuthorization(options: [.alert, .sound])
+                await refresh()
+            }
+        }
     }
 
     func refresh() async {
