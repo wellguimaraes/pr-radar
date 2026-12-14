@@ -63,14 +63,7 @@ struct Panel: View {
                 .padding(28)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(radar.cards.filter { !$0.rows.isEmpty }) { card in
-                            PullCard(radar: radar, card: card, showArchive: false)
-                            Divider().padding(.leading, 14)
-                        }
-                    }
-                }
+                PullCardList(radar: radar, cards: radar.cards.filter { !$0.rows.isEmpty }, showArchive: false)
             }
             if !radar.errors.isEmpty && !repos {
                 Button("Check failed for \(radar.errors.count) repositories · View details") { managing = true }
@@ -107,7 +100,7 @@ struct Panel: View {
         }
         // MenuBarExtra keeps its window height when switching views.
         // Let each screen fill that window and scroll its own content.
-        .frame(width: 380, height: 500)
+        .frame(width: 404, height: 500)
         .task { await radar.checkNotifications() }
         .background(Color(nsColor: .windowBackgroundColor.withAlphaComponent(1)).ignoresSafeArea())
     }

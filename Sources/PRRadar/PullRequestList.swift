@@ -27,7 +27,6 @@ struct PullRequestList: View {
             }
             .font(.callout).foregroundStyle(.secondary)
             .padding(.horizontal, 14).padding(.bottom, 8)
-            Divider()
             if visible.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: archived ? "archivebox" : "arrow.triangle.pull")
@@ -44,14 +43,8 @@ struct PullRequestList: View {
                     }
                 }.padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(visible) { card in
-                            PullCard(radar: radar, card: card, showArchive: true)
-                            Divider().padding(.leading, 14)
-                        }
-                    }
-                }.id(archived)
+                PullCardList(radar: radar, cards: visible, showArchive: true)
+                    .id(archived)
             }
         }
     }
