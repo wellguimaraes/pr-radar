@@ -6,6 +6,7 @@
     <key>CFBundleName</key><string>PR Radar</string>
     <key>CFBundleDisplayName</key><string>PR Radar</string>
     <key>CFBundleExecutable</key><string>PRRadar</string>
+    <key>CFBundleIconFile</key><string>PRRadar.icns</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.0.0</string>
     <key>CFBundleVersion</key><string>1</string>
