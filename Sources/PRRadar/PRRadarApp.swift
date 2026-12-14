@@ -106,6 +106,14 @@ struct Panel: View {
             HStack(alignment: .top, spacing: 10) {
                 Circle().fill(unread ? Color.accentColor : .clear).frame(width: 8, height: 8).padding(.top, 4)
                 VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(event.repository)
+                            .font(.system(size: 15, weight: .semibold))
+                            .lineLimit(1).truncationMode(.middle)
+                            .help(event.repository)
+                        Text("#\(String(event.number))")
+                            .foregroundStyle(.secondary).fixedSize()
+                    }
                     HStack {
                         Text(event.kind.rawValue).fontWeight(.semibold)
                         Text("@\(event.actor)").lineLimit(1)
@@ -113,7 +121,6 @@ struct Panel: View {
                         Text(event.date, style: .relative).font(.caption).foregroundStyle(.secondary)
                     }
                     Text(event.title).lineLimit(2).multilineTextAlignment(.leading)
-                    Text("\(event.repository) #\(event.number)").font(.caption).foregroundStyle(.secondary)
                 }
             }.padding(12).contentShape(Rectangle())
         }.buttonStyle(.plain)
