@@ -7,6 +7,17 @@ PR Radar is a native macOS menu bar app for GitHub.com. Pick the repositories yo
 
 PR Radar ignores your own activity. A review that includes an approval and a message produces one approval alert.
 
+## Install
+
+PR Radar runs on Apple Silicon and Intel Macs with macOS 13 or later.
+
+1. Install the [GitHub CLI](https://cli.github.com/) and sign in to GitHub.com with `gh auth login --hostname github.com`. If you're already signed in, check your active account with `gh auth status`.
+2. Download the signed and notarized disk image (`.dmg`) from the [latest GitHub release](https://github.com/wellguimaraes/pr-radar/releases/latest).
+3. Open the disk image, drag **PR Radar** to **Applications**, and launch it from there.
+4. Click the radar icon in the menu bar to select repositories. Allow notifications for banners and sound.
+
+To update, quit PR Radar with the power button in its panel, then replace the app in Applications. Your watchlist and inbox stay on your Mac.
+
 ## Run locally
 
 You'll need macOS 13 or later, Swift 5.9 or later from Xcode or the Command Line Tools, and a recent [GitHub CLI](https://cli.github.com/) with `gh api --slurp` support.
@@ -65,3 +76,11 @@ Set `RADAR_EXPECT_LISTED=1` to also require the test repository to appear in the
 ## Icons
 
 The app bundles [Lucide icons](https://github.com/lucide-icons/lucide/tree/bc51ac0a163097ffa144d17a99bde0e8c145f7fa/icons) as SVGs. See the [Lucide and Feather licenses](Resources/Lucide-LICENSE.txt).
+
+## Release a build
+
+Use a clean checkout on macOS with Xcode and an unlocked signing keychain. Set `CSC_NAME` to the Developer ID Application identity and `CSC_KEYCHAIN` to its keychain path. For notarization, export `APPLE_API_KEY` (path to the App Store Connect team key), `APPLE_API_KEY_ID` and `APPLE_API_ISSUER`. Keep these settings and the private key outside the repository.
+
+Update the version and build number in `Resources/Info.plist`, commit, and push to `main`. Run `./release.sh X.Y.Z` to test, build a universal app, sign and notarize both the app and disk image, and verify them with Gatekeeper. The DMG and its SHA-256 checksum go into `.build/release/`.
+
+For a public release, run `./release.sh X.Y.Z --publish` to perform the same checks, push the version tag, and upload both files to GitHub Releases. An optional final argument supplies a Markdown file with release notes.
