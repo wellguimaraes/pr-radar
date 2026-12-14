@@ -1,0 +1,35 @@
+import XCTest
+@testable import RadarCore
+
+final class ActivityCardTests: XCTestCase {
+    private func event(_ time: Int, _ actor: String, _ kind: Activity.Kind, repo: String = "a/b", number: Int = 1) -> Activity {
+        Activity(id: String(time), repository: repo, number: number, title: "Example", actor: actor,
+                 date: Date(timeIntervalSince1970: Double(time)), url: URL(string: "https://github.com")!, kind: kind)
+    }
+
+    func testGroupingIsScopedToPullKindAndActor() {
+        let cards = ActivityCard.build(events: [
+            event(4, "Sam", .comment), event(2, "sam", .comment), event(1, "sam", .approval),
+            event(3, "other", .comment), event(5, "Sam", .comment, repo: "c/d"),
+            event(6, "Sam", .mention, number: 2)
+        ], lists: [:])
+        XCTAssertEqual(cards.map(\.id), ["a/b#2", "c/d#1", "a/b#1"])
+        XCTAssertEqual(cards.last?.rows.map(\.id), ["4", "3", "1"])
+        XCTAssertEqual(cards.last?.rows.first?.ids, ["2", "4"])
+        XCTAssertEqual(cards.first?.role, "Mentioned")
+    }
+
+    func testNewestEventWinsRegardlessOfMergeOrUpdateDate() {
+        var list = PullList()
+        let pulls = (1...4).map { number in
+            PullRequest(id: String(number), number: number, title: "Title", url: URL(string: "https://github.com")!,
+                        state: number == 1 ? "MERGED" : "OPEN", isDraft: false, reviewDecision: nil,
+                        updatedAt: Date(timeIntervalSince1970: Double(number)), roles: [.requested])
+        }
+        list.update(pulls, checkedAt: Date())
+        let cards = ActivityCard.build(events: [event(9, "A", .request), event(7, "B", .mention, number: 2)],
+                                       lists: ["a/b": list])
+        XCTAssertEqual(cards.map(\.number), [1, 2, 4, 3])
+        XCTAssertEqual(cards.first?.role, "Reviewer")
+    }
+}

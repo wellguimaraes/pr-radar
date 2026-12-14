@@ -33,7 +33,7 @@ final class PullListTests: XCTestCase {
                              roles: [.requested, .reviewed])
         list.update([pr], checkedAt: Date())
         XCTAssertEqual(pr.status, "Draft")
-        XCTAssertEqual(pr.roleLabel, "Review requested")
+        XCTAssertEqual(pr.roleLabel, "Reviewer")
         list.update([], checkedAt: Date())
         XCTAssertTrue(list.items.isEmpty)
     }
