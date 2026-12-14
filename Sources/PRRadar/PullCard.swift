@@ -32,8 +32,11 @@ private struct PullCard: View {
                 HStack {
                     RepositoryLabel(repository: first.repository, watches: radar.inbox.watches)
                     Spacer()
-                    Label("Stack of \(stack.cards.count)", systemImage: "square.stack")
-                        .font(.callout).foregroundStyle(.secondary).fixedSize()
+                    HStack(spacing: 5) {
+                        LucideIcon(.layers, size: .detail)
+                        Text("Stack of \(stack.cards.count)")
+                    }
+                    .font(.callout).foregroundStyle(.secondary).fixedSize()
                 }
                 .padding(.horizontal, 14).padding(.top, 12)
             }
@@ -106,7 +109,7 @@ private struct RepositoryLabel: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: "book.closed")
+            LucideIcon(.bookBookmark)
             Text(repositoryName)
                 .font(.system(size: 15))
                 .lineLimit(1).truncationMode(.middle)
@@ -166,7 +169,7 @@ private struct PullSection: View {
 
     private var role: some View {
         HStack(spacing: 5) {
-            Image(systemName: "person")
+            LucideIcon(.user, size: .detail)
             Text(card.role).fixedSize()
             if let author = card.otherAuthor {
                 Text("·")
@@ -216,14 +219,14 @@ private struct PullSection: View {
 }
 
 private extension PullRequest {
-    var statusStyle: (symbol: String, color: NSColor) {
-        if merged { return ("arrow.triangle.merge", .systemPurple) }
-        if isDraft { return ("pencil", .systemGray) }
+    var statusStyle: (icon: Lucide, color: NSColor) {
+        if merged { return (.gitMerge, .systemPurple) }
+        if isDraft { return (.gitPullRequestDraft, .systemGray) }
         switch reviewDecision {
-        case "CHANGES_REQUESTED": return ("exclamationmark.circle", .systemOrange)
-        case "APPROVED": return ("checkmark.circle", .systemGreen)
-        case "REVIEW_REQUIRED": return ("clock", .systemIndigo)
-        default: return ("arrow.triangle.pull", .systemGreen)
+        case "CHANGES_REQUESTED": return (.circleAlert, .systemOrange)
+        case "APPROVED": return (.circleCheck, .systemGreen)
+        case "REVIEW_REQUIRED": return (.clock, .systemIndigo)
+        default: return (.gitPullRequest, .systemGreen)
         }
     }
 
@@ -240,7 +243,7 @@ private struct StatusBadge: View {
     var body: some View {
         let style = pull.statusStyle
         HStack(spacing: 4) {
-            Image(systemName: style.symbol)
+            LucideIcon(style.icon, size: .badge)
             Text(pull.status)
         }
         .font(.system(size: 11, weight: .medium))
@@ -258,12 +261,12 @@ private struct ActivityLine: View {
     let open: () -> Void
     @State private var hovering = false
 
-    private var symbol: String {
+    private var icon: Lucide {
         switch row.latest.kind {
-        case .comment: return "bubble.left"
-        case .approval: return "checkmark.circle"
-        case .mention: return "at"
-        case .request: return "person.badge.clock"
+        case .comment: return .messageSquare
+        case .approval: return .circleCheck
+        case .mention: return .atSign
+        case .request: return .userClock
         }
     }
 
@@ -271,9 +274,8 @@ private struct ActivityLine: View {
         let event = row.latest
         Button(action: open) {
             HStack(spacing: 6) {
-                Image(systemName: symbol)
+                LucideIcon(icon, size: .detail)
                     .accessibilityLabel(Text(verbatim: event.kind.rawValue))
-                    .frame(width: 15)
                     .foregroundStyle(.secondary)
                 Text("@\(event.actor)").fontWeight(unread ? .semibold : .regular)
                     .lineLimit(1).truncationMode(.middle)

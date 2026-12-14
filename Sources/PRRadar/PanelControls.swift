@@ -18,12 +18,7 @@ struct RadarMark: View {
         ZStack {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(Color.indigo.gradient)
-            Circle().stroke(.white.opacity(0.65), lineWidth: 1.2).frame(width: 19, height: 19)
-            Circle().stroke(.white.opacity(0.45), lineWidth: 1).frame(width: 10, height: 10)
-            Capsule().fill(.white).frame(width: 1.6, height: 11)
-                .offset(y: -5).rotationEffect(.degrees(45))
-            Circle().fill(.white).frame(width: 4, height: 4)
-            Circle().fill(.white).frame(width: 3.5, height: 3.5).offset(x: -6, y: 3)
+            LucideIcon(.radar, size: .logo).foregroundStyle(.white)
         }
         .frame(width: 28, height: 28)
         .accessibilityHidden(true)
@@ -41,10 +36,8 @@ struct PanelHeader: View {
                 Text("PR Radar").font(.system(size: 17, weight: .bold)).tracking(-0.4)
                 Spacer()
                 Button { Task { await radar.refresh() } } label: {
-                    ZStack {
-                        Image(systemName: "arrow.clockwise").opacity(radar.busy ? 0 : 1)
-                        if radar.busy { ProgressView().controlSize(.small) }
-                    }
+                    if radar.busy { LoadingIcon() }
+                    else { LucideIcon(.rotateCW) }
                 }
                 .buttonStyle(PanelButtonStyle())
                 .disabled(radar.busy)
@@ -56,11 +49,8 @@ struct PanelHeader: View {
             .padding(.bottom, 5)
             PanelTabs(selection: $tab, choices: PanelTab.allCases) { item in
                 HStack(spacing: 7) {
-                    if item == .events {
-                        Image(systemName: "tray").accessibilityHidden(true)
-                    } else {
-                        pullRequestIcon
-                    }
+                    LucideIcon(item == .events ? .inbox : .gitPullRequest)
+                        .accessibilityHidden(true)
                     Text(item.rawValue)
                     let unread = radar.inbox.unread.count
                     if item == .events && unread > 0 {
@@ -77,24 +67,6 @@ struct PanelHeader: View {
         }
         .background(Color.panelSurface)
         .overlay(alignment: .bottom) { Divider().opacity(0.65) }
-    }
-
-    private var pullRequestIcon: some View {
-        Path { path in
-            for (x, y) in [(0.75, 0.75), (0.75, 9.75), (9.75, 9.75)] {
-                path.addEllipse(in: CGRect(x: x, y: y, width: 3.5, height: 3.5))
-            }
-            path.move(to: CGPoint(x: 2.5, y: 4.25))
-            path.addLine(to: CGPoint(x: 2.5, y: 9.75))
-            path.move(to: CGPoint(x: 11.5, y: 9.75))
-            path.addLine(to: CGPoint(x: 11.5, y: 5))
-            path.addQuadCurve(to: CGPoint(x: 9, y: 2.5), control: CGPoint(x: 11.5, y: 2.5))
-            path.addLine(to: CGPoint(x: 7, y: 2.5))
-            path.addLines([CGPoint(x: 9, y: 0.5), CGPoint(x: 7, y: 2.5), CGPoint(x: 9, y: 4.5)])
-        }
-        .stroke(style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
-        .frame(width: 14, height: 14)
-        .accessibilityHidden(true)
     }
 }
 
@@ -136,10 +108,6 @@ struct PanelFooter: View {
     let showingEvents: Bool
     let openRepositories: (() -> Void)?
 
-    private static let repositoriesIcon = Bundle.main.url(forResource: "folder-git-2", withExtension: "svg")
-        .flatMap { NSImage(contentsOf: $0) }
-        .map { Image(nsImage: $0) } ?? Image(systemName: "folder")
-
     var body: some View {
         HStack(spacing: 4) {
             checkStatus
@@ -150,7 +118,10 @@ struct PanelFooter: View {
             Spacer(minLength: 0)
             if showingEvents && !radar.inbox.unread.isEmpty {
                 Button(action: radar.markAllRead) {
-                    Label("Mark all read", systemImage: "checkmark")
+                    HStack(spacing: 5) {
+                        LucideIcon(.check)
+                        Text("Mark all read")
+                    }
                 }
                 .buttonStyle(PanelButtonStyle())
                 .foregroundStyle(Color.panelAccent)
@@ -158,21 +129,18 @@ struct PanelFooter: View {
             }
             if let openRepositories {
                 Button(action: openRepositories) {
-                    Self.repositoriesIcon
-                        .renderingMode(.template)
-                        .resizable()
-                        .frame(width: 17, height: 17)
+                    LucideIcon(.folderGit)
                 }
                 .help("Repositories")
                 .accessibilityLabel("Repositories")
             }
             Button { Task { await radar.testNotification() } } label: {
-                Image(systemName: "bell")
+                LucideIcon(.bell)
             }
             .help("Send a test notification with sound")
             .accessibilityLabel("Send a test notification")
             Button { NSApplication.shared.terminate(nil) } label: {
-                Image(systemName: "power")
+                LucideIcon(.power)
             }
             .help("Quit PR Radar (⌘Q)")
             .accessibilityLabel("Quit PR Radar")
@@ -189,9 +157,9 @@ struct PanelFooter: View {
         if !radar.errors.isEmpty, let openRepositories {
             Button(action: openRepositories) {
                 HStack(spacing: 5) {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    LucideIcon(.triangleAlert, size: .detail).foregroundStyle(.orange)
                     Text(radar.errors.count == 1 ? "1 check failed" : "\(radar.errors.count) checks failed")
-                    Image(systemName: "chevron.right").font(.caption2)
+                    LucideIcon(.chevronRight, size: .badge)
                 }
             }
             .help("View failed checks in Repositories")
@@ -201,7 +169,10 @@ struct PanelFooter: View {
                 Text("Checking…")
             }
         } else if !radar.errors.isEmpty {
-            Label("Check failed", systemImage: "exclamationmark.triangle")
+            HStack(spacing: 5) {
+                LucideIcon(.triangleAlert, size: .detail)
+                Text("Check failed")
+            }
         } else if let date = radar.inbox.watches.compactMap(\.lastCheck).min() {
             HStack(spacing: 6) {
                 Circle().fill(.green).frame(width: 7, height: 7)

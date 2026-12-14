@@ -13,7 +13,10 @@ struct PullRequestList: View {
             HStack {
                 if archived {
                     Button { archived = false } label: {
-                        Label("Back", systemImage: "chevron.left")
+                        HStack(spacing: 5) {
+                            LucideIcon(.chevronLeft, size: .detail)
+                            Text("Back")
+                        }
                     }.buttonStyle(PanelButtonStyle())
                     Spacer()
                     Text("Archived (\(archiveCount))")
@@ -22,7 +25,10 @@ struct PullRequestList: View {
                     Text("\(open) open · \(visible.count - open) merged")
                     Spacer()
                     Button { archived = true } label: {
-                        Label("Archived (\(archiveCount))", systemImage: "archivebox")
+                        HStack(spacing: 5) {
+                            LucideIcon(.archive, size: .detail)
+                            Text("Archived (\(archiveCount))")
+                        }
                     }.buttonStyle(PanelButtonStyle()).disabled(archiveCount == 0)
                 }
             }
@@ -30,8 +36,8 @@ struct PullRequestList: View {
             .padding(.leading, 16).padding(.trailing, 10).padding(.top, 5).padding(.bottom, 2)
             if visible.isEmpty {
                 VStack(spacing: 8) {
-                    Image(systemName: archived ? "archivebox" : "arrow.triangle.pull")
-                        .font(.largeTitle).foregroundStyle(.secondary)
+                    LucideIcon(archived ? .archive : .gitPullRequest, size: .emptyState)
+                        .foregroundStyle(.secondary)
                     if radar.busy && !archived {
                         Text("Checking pull requests…")
                     } else {

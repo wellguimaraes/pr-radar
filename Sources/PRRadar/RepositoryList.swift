@@ -40,9 +40,8 @@ struct RepositoryList: View {
                 if isCollapsed && selected > 0 {
                     Text("\(selected) selected").font(.callout).foregroundStyle(Color.panelAccent)
                 }
-                Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.secondary).frame(width: 16)
+                LucideIcon(isCollapsed ? .chevronRight : .chevronDown)
+                    .foregroundStyle(.secondary)
             }
             .padding(.leading, 16).padding(.trailing, 25)
             .padding(.vertical, 10)
@@ -104,9 +103,8 @@ private struct RepositoryRow: View {
     var body: some View {
         Button(action: toggle) {
             HStack(spacing: 10) {
-                Image(systemName: "book.closed")
+                LucideIcon(.bookBookmark, size: .detail)
                     .foregroundStyle(selected ? Color.panelAccent : .secondary)
-                    .frame(width: 15)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(String(name.split(separator: "/").last ?? ""))
                         .font(.system(size: 13, weight: selected ? .semibold : .medium))
@@ -117,8 +115,7 @@ private struct RepositoryRow: View {
                     }
                 }
                 Spacer(minLength: 0)
-                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 16))
+                LucideIcon(selected ? .circleCheck : .circle)
                     .foregroundStyle(selected ? Color.indigo : .primary.opacity(hovering ? 0.45 : 0.2))
             }
             .padding(.horizontal, 13)

@@ -81,9 +81,9 @@ struct RepositoryPicker: View {
             Spacer(minLength: 0)
             Button { Task { await load() } } label: {
                 if loading {
-                    ProgressView().controlSize(.small)
+                    LoadingIcon()
                 } else {
-                    Image(systemName: "arrow.clockwise")
+                    LucideIcon(.rotateCW)
                 }
             }
             .disabled(loading)
@@ -109,7 +109,7 @@ struct RepositoryPicker: View {
 
     private var searchBar: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            LucideIcon(.search, size: .detail).foregroundStyle(.secondary)
             TextField("Search repositories or paste a GitHub URL", text: $search)
                 .textFieldStyle(.plain)
                 .focused($searching)
@@ -117,13 +117,13 @@ struct RepositoryPicker: View {
                 .onSubmit { if canAdd { Task { await lookup() } } }
                 .disabled(resolving)
             if resolving {
-                ProgressView().controlSize(.small)
+                LoadingIcon()
             } else if !search.isEmpty {
                 Button {
                     search = ""
                     searching = true
                 } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    LucideIcon(.circleX, size: .detail).foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Clear search")
@@ -147,7 +147,7 @@ struct RepositoryPicker: View {
 
     private func notice(_ message: String, color: Color) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 5) {
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(color)
+            LucideIcon(.triangleAlert, size: .detail).foregroundStyle(color)
             Text(message).lineLimit(3).fixedSize(horizontal: false, vertical: true).help(message)
         }
         .font(.callout)
@@ -157,8 +157,8 @@ struct RepositoryPicker: View {
 
     private var emptyState: some View {
         VStack(spacing: 9) {
-            Image(systemName: loading ? "arrow.clockwise" : query.isEmpty ? "book.closed" : "magnifyingglass")
-                .font(.largeTitle).foregroundStyle(.secondary)
+            LucideIcon(loading ? .rotateCW : query.isEmpty ? .bookBookmark : .search, size: .emptyState)
+                .foregroundStyle(.secondary)
             if loading {
                 Text("Loading repositories…")
             } else if selectedOnly && selection.isEmpty {

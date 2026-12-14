@@ -10,8 +10,12 @@ struct PRRadarApp: App {
             Panel(radar: radar)
         } label: {
             let count = radar.inbox.unread.count
-            Image(systemName: radar.errors.isEmpty ? "antenna.radiowaves.left.and.right" : "exclamationmark.triangle")
-                .accessibilityLabel("PR Radar")
+            let icon: Lucide = radar.errors.isEmpty ? .radio : .triangleAlert
+            if let image = icon.image {
+                image.accessibilityLabel("PR Radar")
+            } else {
+                Text("PR Radar")
+            }
             if count > 0 { Text("\(count)") }
         }
         .menuBarExtraStyle(.window)
@@ -42,7 +46,7 @@ struct Panel: View {
                 PullRequestList(radar: radar)
             } else if radar.inbox.activity.isEmpty {
                 VStack(spacing: 8) {
-                    Image(systemName: "tray").font(.largeTitle).foregroundStyle(.secondary)
+                    LucideIcon(.inbox, size: .emptyState).foregroundStyle(.secondary)
                     Text("No new activity").font(.headline)
                     Text("Watching for comments, approvals, mentions and review requests.")
                         .foregroundStyle(.secondary).multilineTextAlignment(.center)
