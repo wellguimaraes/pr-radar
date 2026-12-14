@@ -16,6 +16,10 @@ final class LiveTests: XCTestCase {
         if ProcessInfo.processInfo.environment["RADAR_EXPECT_LISTED"] == "1" {
             XCTAssertTrue(account.names.contains(repo), "Missing repository from picker: \(repo)")
         }
+        let pulls = try await github.pullRequests(repository: repo, previous: PullList())
+        XCTAssertEqual(Set(pulls.map(\.id)).count, pulls.count)
+        XCTAssertTrue(pulls.allSatisfy { !$0.roleLabel.isEmpty })
+        print("Found \(pulls.count) distinct PRs, \(pulls.filter(\.merged).count) merged.")
         let events = try await github.scan(Watch(repository: repo, start: Date() - 10800))
         XCTAssertTrue(events.allSatisfy { $0.repository == repo && $0.url.host == "github.com" })
         print("Matched \(events.count) events in the last three hours.")

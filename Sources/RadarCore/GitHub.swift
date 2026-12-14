@@ -60,7 +60,7 @@ private struct Response: Decodable {
 public actor GitHub {
     public init() {}
 
-    private func api<T: Decodable>(_ arguments: [String]) throws -> T {
+    func api<T: Decodable>(_ arguments: [String]) throws -> T {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         var env = ProcessInfo.processInfo.environment
