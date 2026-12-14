@@ -22,6 +22,12 @@ final class LiveTests: XCTestCase {
         print("Found \(pulls.count) distinct PRs, \(pulls.filter(\.merged).count) merged.")
         let events = try await github.scan(Watch(repository: repo, start: Date() - 10800))
         XCTAssertTrue(events.allSatisfy { $0.repository == repo && $0.url.host == "github.com" })
+        var list = PullList()
+        list.update(pulls, checkedAt: Date())
+        let cards = ActivityCard.build(events: events, lists: [repo: list])
+        let groups = PullStack.group(cards) { $0.pull != nil }
+        XCTAssertEqual(groups.flatMap(\.cards).count, pulls.count)
+        print("Stack sizes: \(groups.map { $0.cards.count }.filter { $0 > 1 })")
         print("Matched \(events.count) events in the last three hours.")
     }
 }

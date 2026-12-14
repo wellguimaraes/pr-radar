@@ -1,5 +1,10 @@
 import Foundation
 
+struct BaseRepository: Codable {
+    struct Ref: Codable { let name: String }
+    let defaultBranchRef: Ref?
+}
+
 public struct PullRequest: Codable, Identifiable {
     public enum Role: String, Codable, CaseIterable {
         case author, assignee, requested, reviewed
@@ -24,6 +29,10 @@ public struct PullRequest: Codable, Identifiable {
     public var roles: Set<Role>?
     var author: User?
     var viewerDidAuthor: Bool?
+    var baseRefName, headRefName: String?
+    var baseRefOid, headRefOid: String?
+    var isCrossRepository: Bool?
+    var baseRepository: BaseRepository?
     public var merged: Bool { state == "MERGED" }
 
     public var status: String {
@@ -84,7 +93,13 @@ extension GitHub {
     }
 
     public func pullRequests(repository: String, previous: PullList) throws -> [PullRequest] {
-        let fields = "... on PullRequest { id number title url state isDraft reviewDecision updatedAt author { login } viewerDidAuthor }"
+        let fields = """
+        ... on PullRequest {
+          id number title url state isDraft reviewDecision updatedAt author { login } viewerDidAuthor
+          baseRefName headRefName baseRefOid headRefOid isCrossRepository
+          baseRepository { defaultBranchRef { name } }
+        }
+        """
         // Include recent merges on first use and cover longer gaps after time offline.
         let since = min(previous.lastCheck ?? Date(), Date() - 7 * 86400)
         let day = ISO8601DateFormatter().string(from: since).prefix(10)
@@ -132,9 +147,9 @@ extension GitHub {
 
         // GitHub can drop a pending review request at merge. Check missing
         // open PRs directly before discarding ones that no longer match.
-        // Also fill in author metadata for older cached merges once.
+        // Also fill in branch metadata for older cached merges once.
         let missing = previous.items.filter {
-            (!$0.merged || $0.viewerDidAuthor == nil) && found[$0.id] == nil
+            (!$0.merged || $0.headRefName == nil) && found[$0.id] == nil
         }
         for start in stride(from: 0, to: missing.count, by: 50) {
             let batch = missing.dropFirst(start).prefix(50)

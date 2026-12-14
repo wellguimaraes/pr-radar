@@ -19,6 +19,9 @@ private struct Pull: Decodable {
     let url: URL
     let author: User?
     let updatedAt: Date
+    let baseRefName, headRefName: String
+    let isCrossRepository: Bool
+    let baseRepository: BaseRepository?
     let timelineItems: Page<Item>
 }
 private struct Item: Decodable {
@@ -121,6 +124,7 @@ public actor GitHub {
         let timelineCursor = number == nil ? "" : ", after: $cursor"
         let fields = """
         number title url updatedAt author { login }
+        baseRefName headRefName isCrossRepository baseRepository { defaultBranchRef { name } }
         timelineItems(first: 50, since: $since\(timelineCursor),
           itemTypes: [ISSUE_COMMENT, PULL_REQUEST_REVIEW, REVIEW_REQUESTED_EVENT]) {
           pageInfo { hasNextPage endCursor }
@@ -166,9 +170,12 @@ public actor GitHub {
         func record(_ event: Event, on pull: Pull) {
             guard event.date >= watch.since,
                   let kind = event.classify(viewer: viewer, author: pull.author?.login) else { return }
+            let defaultBranch = pull.baseRepository?.defaultBranchRef?.name
             result.append(Activity(id: event.id, repository: repo, number: pull.number, title: pull.title,
                                    actor: event.actor ?? "Ghost", date: event.date, url: event.url ?? pull.url, kind: kind,
-                                   pullAuthor: pull.author?.login))
+                                   pullAuthor: pull.author?.login,
+                                   baseBranch: pull.baseRefName == defaultBranch ? nil : pull.baseRefName,
+                                   headBranch: pull.isCrossRepository ? nil : pull.headRefName))
         }
         repeat {
             let root = try query(repo, since, cursor: cursor)
