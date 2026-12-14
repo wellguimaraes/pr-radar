@@ -48,12 +48,18 @@ private struct PullCard: View {
                 }
                 HStack(spacing: 5) {
                     Image(systemName: "person")
-                    Text(card.role)
-                    Spacer()
+                    Text(card.role).fixedSize()
+                    if let author = card.otherAuthor {
+                        Text("·")
+                        Text("PR by @\(author)")
+                            .lineLimit(1).truncationMode(.middle)
+                            .help("PR author: @\(author)")
+                    }
+                    Spacer(minLength: 0)
                     if showArchive, let pull = card.pull, pull.merged {
                         Button(card.archived ? "Restore" : "Archive") {
                             radar.archive(pull, repository: card.repository, archived: !card.archived)
-                        }.controlSize(.small)
+                        }.controlSize(.small).fixedSize()
                     }
                 }
                 .font(.callout)
