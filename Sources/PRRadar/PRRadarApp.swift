@@ -33,8 +33,8 @@ struct Panel: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PanelHeader(radar: radar, tab: $tab, showingRepositories: repos) {
-                managing = false
+            if !repos {
+                PanelHeader(radar: radar, tab: $tab)
             }
             if repos {
                 RepositoryPicker(radar: radar) { managing = false }

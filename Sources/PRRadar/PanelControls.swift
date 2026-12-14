@@ -5,7 +5,7 @@ enum PanelTab: String, CaseIterable {
     case pulls = "Pull Requests"
 }
 
-private extension Color {
+extension Color {
     static let panelSurface = Color(nsColor: .controlBackgroundColor).opacity(0.85)
     static let panelAccent = Color(nsColor: NSColor(name: nil) { appearance in
         let dark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
@@ -13,7 +13,7 @@ private extension Color {
     })
 }
 
-private struct RadarMark: View {
+struct RadarMark: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -33,8 +33,6 @@ private struct RadarMark: View {
 struct PanelHeader: View {
     @ObservedObject var radar: Radar
     @Binding var tab: PanelTab
-    let showingRepositories: Bool
-    let cancelRepositories: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -42,79 +40,43 @@ struct PanelHeader: View {
                 RadarMark()
                 Text("PR Radar").font(.system(size: 17, weight: .bold)).tracking(-0.4)
                 Spacer()
-                if !showingRepositories {
-                    Button { Task { await radar.refresh() } } label: {
-                        ZStack {
-                            Image(systemName: "arrow.clockwise").opacity(radar.busy ? 0 : 1)
-                            if radar.busy { ProgressView().controlSize(.small) }
-                        }
+                Button { Task { await radar.refresh() } } label: {
+                    ZStack {
+                        Image(systemName: "arrow.clockwise").opacity(radar.busy ? 0 : 1)
+                        if radar.busy { ProgressView().controlSize(.small) }
                     }
-                    .buttonStyle(PanelButtonStyle())
-                    .disabled(radar.busy)
-                    .accessibilityLabel("Check now")
-                    .help("Check now")
-                } else if !radar.inbox.watches.isEmpty {
-                    Button("Cancel", action: cancelRepositories)
-                        .buttonStyle(PanelButtonStyle(outlined: true))
                 }
+                .buttonStyle(PanelButtonStyle())
+                .disabled(radar.busy)
+                .accessibilityLabel("Check now")
+                .help("Check now")
             }
             .padding(.horizontal, 16)
             .padding(.top, 14)
-            .padding(.bottom, showingRepositories ? 14 : 5)
-            if !showingRepositories {
-                PanelTabs(selection: $tab, unread: radar.inbox.unread.count)
+            .padding(.bottom, 5)
+            PanelTabs(selection: $tab, choices: PanelTab.allCases) { item in
+                HStack(spacing: 7) {
+                    if item == .events {
+                        Image(systemName: "tray").accessibilityHidden(true)
+                    } else {
+                        pullRequestIcon
+                    }
+                    Text(item.rawValue)
+                    let unread = radar.inbox.unread.count
+                    if item == .events && unread > 0 {
+                        Text("\(unread)")
+                            .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 5)
+                            .frame(minWidth: 18, minHeight: 18)
+                            .background(Color.indigo, in: Capsule())
+                            .accessibilityLabel("\(unread) unread")
+                    }
+                }
             }
         }
         .background(Color.panelSurface)
         .overlay(alignment: .bottom) { Divider().opacity(0.65) }
-    }
-}
-
-private struct PanelTabs: View {
-    @Binding var selection: PanelTab
-    let unread: Int
-    @Namespace private var underline
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(PanelTab.allCases, id: \.self) { tab in
-                let active = selection == tab
-                Button { selection = tab } label: {
-                    HStack(spacing: 7) {
-                        if tab == .events {
-                            Image(systemName: "tray").accessibilityHidden(true)
-                        } else {
-                            pullRequestIcon
-                        }
-                        Text(tab.rawValue)
-                        if tab == .events && unread > 0 {
-                            Text("\(unread)")
-                                .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 5)
-                                .frame(minWidth: 18, minHeight: 18)
-                                .background(Color.indigo, in: Capsule())
-                                .accessibilityLabel("\(unread) unread")
-                        }
-                    }
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(active ? Color.panelAccent : .primary.opacity(0.7))
-                    .frame(maxWidth: .infinity, minHeight: 40)
-                    .contentShape(Rectangle())
-                    .overlay(alignment: .bottom) {
-                        if active {
-                            Capsule().fill(Color.panelAccent).frame(height: 2)
-                                .matchedGeometryEffect(id: "tab", in: underline)
-                        }
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(active ? .isSelected : [])
-            }
-        }
-        .padding(.horizontal, 12)
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.17), value: selection)
     }
 
     private var pullRequestIcon: some View {
@@ -133,6 +95,39 @@ private struct PanelTabs: View {
         .stroke(style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
         .frame(width: 14, height: 14)
         .accessibilityHidden(true)
+    }
+}
+
+struct PanelTabs<Choice: Hashable, Label: View>: View {
+    @Binding var selection: Choice
+    let choices: [Choice]
+    @ViewBuilder let label: (Choice) -> Label
+    @Namespace private var underline
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(choices, id: \.self) { tab in
+                let active = selection == tab
+                Button { selection = tab } label: {
+                    label(tab)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(active ? Color.panelAccent : .primary.opacity(0.7))
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .contentShape(Rectangle())
+                        .overlay(alignment: .bottom) {
+                            if active {
+                                Capsule().fill(Color.panelAccent).frame(height: 2)
+                                    .matchedGeometryEffect(id: "tab", in: underline)
+                            }
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(active ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 12)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.17), value: selection)
     }
 }
 
@@ -217,7 +212,6 @@ struct PanelFooter: View {
 }
 
 struct PanelButtonStyle: ButtonStyle {
-    var outlined = false
     @State private var hovering = false
     @Environment(\.isEnabled) private var enabled
 
@@ -225,11 +219,10 @@ struct PanelButtonStyle: ButtonStyle {
         let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         configuration.label
             .font(.system(size: 13, weight: .medium))
-            .padding(.horizontal, outlined ? 10 : 6)
+            .padding(.horizontal, 6)
             .frame(minWidth: 28, minHeight: 28)
             .contentShape(shape)
             .background(.primary.opacity(configuration.isPressed ? 0.12 : hovering && enabled ? 0.06 : 0), in: shape)
-            .overlay { if outlined { shape.strokeBorder(.primary.opacity(0.14)) } }
             .onHover { hovering = $0 }
     }
 }
