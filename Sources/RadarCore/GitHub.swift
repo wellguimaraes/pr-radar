@@ -87,6 +87,38 @@ public actor GitHub {
         return try decoder.decode(T.self, from: output)
     }
 
+    public func repositories() throws -> (login: String, names: [String]) {
+        struct Result: Decodable {
+            struct Root: Decodable {
+                struct Viewer: Decodable {
+                    struct Repository: Decodable { let nameWithOwner: String }
+                    let login: String
+                    let repositories: Page<Repository>
+                }
+                let viewer: Viewer
+            }
+            let data: Root
+        }
+        let document = """
+        query($endCursor: String) {
+          viewer {
+            login
+            repositories(first: 100, after: $endCursor,
+              ownerAffiliations: [OWNER, COLLABORATOR, ORGANIZATION_MEMBER],
+              orderBy: {field: PUSHED_AT, direction: DESC}) {
+              pageInfo { hasNextPage endCursor }
+              nodes { nameWithOwner }
+            }
+          }
+        }
+        """
+        let pages: [Result] = try api(["graphql", "--paginate", "--slurp", "-f", "query=\(document)"])
+        guard let login = pages.first?.data.viewer.login else { throw Failure("Couldn't read your account.") }
+        var seen = Set<String>()
+        let names = pages.flatMap { $0.data.viewer.repositories.nodes.map(\.nameWithOwner) }
+        return (login, names.filter { seen.insert($0.lowercased()).inserted })
+    }
+
     public func resolve(_ input: String) throws -> String {
         var path = input.trimmingCharacters(in: .whitespacesAndNewlines)
         let prefix = "https://github.com/"
