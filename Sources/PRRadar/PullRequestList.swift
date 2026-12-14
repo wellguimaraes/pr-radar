@@ -14,7 +14,7 @@ struct PullRequestList: View {
                 if archived {
                     Button { archived = false } label: {
                         Label("Back", systemImage: "chevron.left")
-                    }.buttonStyle(.link)
+                    }.buttonStyle(PanelButtonStyle())
                     Spacer()
                     Text("Archived (\(archiveCount))")
                 } else {
@@ -23,11 +23,11 @@ struct PullRequestList: View {
                     Spacer()
                     Button { archived = true } label: {
                         Label("Archived (\(archiveCount))", systemImage: "archivebox")
-                    }.buttonStyle(.link).disabled(archiveCount == 0)
+                    }.buttonStyle(PanelButtonStyle()).disabled(archiveCount == 0)
                 }
             }
             .font(.callout).foregroundStyle(.secondary)
-            .padding(.horizontal, 14).padding(.bottom, 8)
+            .padding(.leading, 16).padding(.trailing, 10).padding(.top, 5).padding(.bottom, 2)
             if visible.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: archived ? "archivebox" : "arrow.triangle.pull")
