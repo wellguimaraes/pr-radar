@@ -39,12 +39,26 @@ private struct PullCard: View {
                 .padding(.horizontal, 14).padding(.top, 12)
             }
             ForEach(stack.cards) { card in
-                if card.id != stack.cards.first?.id { Divider() }
+                if card.id != stack.cards.first?.id {
+                    StackDivider()
+                        .stroke(Color(nsColor: .separatorColor), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                        .frame(height: 1)
+                        .accessibilityHidden(true)
+                }
                 PullSection(radar: radar, card: card, stacked: stacked, showArchive: showArchive)
             }
         }
         .background(Color(nsColor: .controlBackgroundColor), in: shape)
         .overlay(shape.strokeBorder(.primary.opacity(0.09)))
+    }
+}
+
+private struct StackDivider: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        }
     }
 }
 
