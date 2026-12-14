@@ -5,7 +5,7 @@ private struct Failure: LocalizedError {
     init(_ text: String) { errorDescription = text }
 }
 
-private struct User: Decodable { let login: String? }
+struct User: Codable { let login: String? }
 private struct Repo: Decodable { let full_name: String }
 private struct PageInfo: Decodable { let hasNextPage: Bool; let endCursor: String? }
 private struct Page<T: Decodable>: Decodable {
@@ -167,7 +167,8 @@ public actor GitHub {
             guard event.date >= watch.since,
                   let kind = event.classify(viewer: viewer, author: pull.author?.login) else { return }
             result.append(Activity(id: event.id, repository: repo, number: pull.number, title: pull.title,
-                                   actor: event.actor ?? "Ghost", date: event.date, url: event.url ?? pull.url, kind: kind))
+                                   actor: event.actor ?? "Ghost", date: event.date, url: event.url ?? pull.url, kind: kind,
+                                   pullAuthor: pull.author?.login))
         }
         repeat {
             let root = try query(repo, since, cursor: cursor)

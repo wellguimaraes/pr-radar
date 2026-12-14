@@ -16,6 +16,7 @@ public struct Activity: Codable, Identifiable, Equatable {
     public let date: Date
     public let url: URL
     public let kind: Kind
+    var pullAuthor: String?
 }
 
 struct Event {

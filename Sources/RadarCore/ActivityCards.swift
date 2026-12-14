@@ -16,6 +16,18 @@ public struct ActivityCard: Identifiable {
     public var id: String { Self.key(repository, number) }
     public var url: URL? { pull?.url ?? URL(string: "https://github.com/\(repository)/pull/\(number)") }
 
+    public var otherAuthor: String? {
+        guard pull?.viewerDidAuthor != true, pull?.roles?.contains(.author) != true else { return nil }
+        if let login = pull?.author?.login { return login }
+        // Only mentions and review requests are recorded on other people's PRs.
+        return rows.lazy.compactMap { row in
+            switch row.latest.kind {
+            case .mention, .request: return row.latest.pullAuthor
+            case .comment, .approval: return nil
+            }
+        }.first
+    }
+
     public var role: String {
         if let label = pull?.roleLabel, !label.isEmpty { return label }
         // Mentions can belong to PRs outside the user's tracked roles.

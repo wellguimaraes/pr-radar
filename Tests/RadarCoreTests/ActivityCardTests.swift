@@ -19,6 +19,32 @@ final class ActivityCardTests: XCTestCase {
         XCTAssertEqual(cards.first?.role, "Mentioned")
     }
 
+    func testAuthorIsDistinctFromTheReviewerAndHiddenForOwnPulls() {
+        var list = PullList()
+        var pull = PullRequest(id: "pr", number: 1, title: "Title", url: URL(string: "https://github.com")!,
+                               state: "OPEN", isDraft: false, reviewDecision: nil, updatedAt: Date(),
+                               roles: [.requested, .assignee], author: User(login: "alex"), viewerDidAuthor: false)
+        let request = event(1, "sam", .request)
+        list.update([pull], checkedAt: Date())
+        let card = ActivityCard.build(events: [request], lists: ["a/b": list]).first
+        XCTAssertEqual(card?.otherAuthor, "alex")
+        XCTAssertEqual(card?.role, "Assignee · Reviewer")
+        pull.viewerDidAuthor = true
+        pull.roles = [.author, .assignee]
+        list.update([pull], checkedAt: Date())
+        XCTAssertNil(ActivityCard.build(events: [], lists: ["a/b": list]).first?.otherAuthor)
+    }
+
+    func testEventOnlyCardsUseThePullAuthorWhenKnown() {
+        var mention = event(1, "sam", .mention)
+        XCTAssertNil(ActivityCard.build(events: [mention], lists: [:]).first?.otherAuthor)
+        mention.pullAuthor = "alex"
+        XCTAssertEqual(ActivityCard.build(events: [mention], lists: [:]).first?.otherAuthor, "alex")
+        var comment = event(2, "sam", .comment)
+        comment.pullAuthor = "me"
+        XCTAssertNil(ActivityCard.build(events: [comment], lists: [:]).first?.otherAuthor)
+    }
+
     func testNewestEventWinsRegardlessOfMergeOrUpdateDate() {
         var list = PullList()
         let pulls = (1...4).map { number in
