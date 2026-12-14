@@ -88,34 +88,15 @@ public actor GitHub {
     }
 
     public func repositories() throws -> (login: String, names: [String]) {
-        struct Result: Decodable {
-            struct Root: Decodable {
-                struct Viewer: Decodable {
-                    struct Repository: Decodable { let nameWithOwner: String }
-                    let login: String
-                    let repositories: Page<Repository>
-                }
-                let viewer: Viewer
-            }
-            let data: Root
-        }
-        let document = """
-        query($endCursor: String) {
-          viewer {
-            login
-            repositories(first: 100, after: $endCursor,
-              ownerAffiliations: [OWNER, COLLABORATOR, ORGANIZATION_MEMBER],
-              orderBy: {field: PUSHED_AT, direction: DESC}) {
-              pageInfo { hasNextPage endCursor }
-              nodes { nameWithOwner }
-            }
-          }
-        }
-        """
-        let pages: [Result] = try api(["graphql", "--paginate", "--slurp", "-f", "query=\(document)"])
-        guard let login = pages.first?.data.viewer.login else { throw Failure("Couldn't read your account.") }
+        // The viewer GraphQL connection can omit organization repositories
+        // that are accessible through team membership.
+        let account: User = try api(["user"])
+        guard let login = account.login else { throw Failure("Couldn't read your account.") }
+        let pages: [[Repo]] = try api([
+            "--paginate", "--slurp", "user/repos?per_page=100&sort=pushed"
+        ])
         var seen = Set<String>()
-        let names = pages.flatMap { $0.data.viewer.repositories.nodes.map(\.nameWithOwner) }
+        let names = pages.joined().map(\.full_name)
         return (login, names.filter { seen.insert($0.lowercased()).inserted })
     }
 

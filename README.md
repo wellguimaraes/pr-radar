@@ -48,4 +48,4 @@ Run the offline tests with `swift test`. To also exercise the GitHub reader agai
 RADAR_TEST_REPO=owner/repo swift test
 ```
 
-The optional live test lists accessible repositories and reads the last three hours of activity without changing your watchlist or posting anything to GitHub.
+Set `RADAR_EXPECT_LISTED=1` to also require the test repository to appear in the picker. The optional live test lists accessible repositories and reads the last three hours of activity without changing your watchlist or posting anything to GitHub.

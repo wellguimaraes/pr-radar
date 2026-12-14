@@ -13,6 +13,9 @@ final class LiveTests: XCTestCase {
         XCTAssertTrue(account.names.allSatisfy { $0.split(separator: "/").count == 2 })
         print("Loaded \(account.names.count) repositories.")
         let repo = try await github.resolve(input)
+        if ProcessInfo.processInfo.environment["RADAR_EXPECT_LISTED"] == "1" {
+            XCTAssertTrue(account.names.contains(repo), "Missing repository from picker: \(repo)")
+        }
         let events = try await github.scan(Watch(repository: repo, start: Date() - 10800))
         XCTAssertTrue(events.allSatisfy { $0.repository == repo && $0.url.host == "github.com" })
         print("Matched \(events.count) events in the last three hours.")
