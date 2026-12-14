@@ -151,6 +151,15 @@ final class Radar: NSObject, ObservableObject, UNUserNotificationCenterDelegate 
         lists[repository]?.setArchived(pull.id, archived)
     }
 
+    var cards: [ActivityCard] {
+        ActivityCard.build(events: inbox.activity, lists: lists)
+    }
+
+    func open(_ row: EventRow) {
+        inbox.unread.subtract(row.ids)
+        open(row.latest.id, url: row.latest.url)
+    }
+
     func markAllRead() { inbox.unread.removeAll() }
 
     func open(_ id: String, url: URL) {

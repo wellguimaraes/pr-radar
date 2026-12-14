@@ -65,9 +65,9 @@ struct Panel: View {
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) {
-                        ForEach(radar.inbox.activity) { event in
-                            row(event)
-                            Divider().padding(.leading, 36)
+                        ForEach(radar.cards.filter { !$0.rows.isEmpty }) { card in
+                            PullCard(radar: radar, card: card, showArchive: false)
+                            Divider().padding(.leading, 14)
                         }
                     }
                 }
@@ -110,31 +110,5 @@ struct Panel: View {
         .frame(width: 380, height: 500)
         .task { await radar.checkNotifications() }
         .background(Color(nsColor: .windowBackgroundColor.withAlphaComponent(1)).ignoresSafeArea())
-    }
-
-    private func row(_ event: Activity) -> some View {
-        let unread = radar.inbox.unread.contains(event.id)
-        return Button { radar.open(event.id, url: event.url) } label: {
-            HStack(alignment: .top, spacing: 10) {
-                Circle().fill(unread ? Color.accentColor : .clear).frame(width: 8, height: 8).padding(.top, 4)
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text(event.repository)
-                            .font(.system(size: 15, weight: .semibold))
-                            .lineLimit(1).truncationMode(.middle)
-                            .help(event.repository)
-                        Text("#\(String(event.number))")
-                            .foregroundStyle(.secondary).fixedSize()
-                    }
-                    HStack {
-                        Text(event.kind.rawValue).fontWeight(.semibold)
-                        Text("@\(event.actor)").lineLimit(1)
-                        Spacer()
-                        Text(event.date, style: .relative).font(.caption).foregroundStyle(.secondary)
-                    }
-                    Text(event.title).lineLimit(2).multilineTextAlignment(.leading)
-                }
-            }.padding(12).contentShape(Rectangle())
-        }.buttonStyle(.plain)
     }
 }

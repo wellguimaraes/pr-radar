@@ -32,9 +32,9 @@ The script builds and signs a local app bundle at `.build/PR Radar.app` and open
 
 ## Events and pull requests
 
-**Events** shows individual notifications. The menu bar shows the unread count. Click an entry or banner to open GitHub. **Mark all read** keeps the entries in the inbox. These actions only change local read status.
+**Events** groups notifications by repository and PR. Each event type and actor appears once per card. Click the row to open the newest matching event and mark the group read. The menu bar counts individual unread events. Banners still link to individual events. **Mark all read** keeps the entries in the inbox. These actions only change local read status.
 
-**Pull Requests** shows one row per PR across watched repositories. It includes PRs you authored, are assigned to, have been asked to review, or have reviewed. Open PRs appear first. Each row shows your role and the PR’s current status, including draft, review required, changes requested, approved, or merged. The review decision applies to the whole PR. Click the repository name or title to open it in GitHub.
+**Pull Requests** shows one row per PR across watched repositories. It includes PRs you authored, are assigned to, have been asked to review, or have reviewed. Cards are ordered by the latest event in the inbox, including merged PRs. PRs without a recorded event follow in order of their last GitHub update. Each row shows your role and the PR’s current status, including draft, review required, changes requested, approved, or merged. The review decision applies to the whole PR. Click the repository name or title to open it in GitHub.
 
 The first check includes open work and merges from the past week. Merged PRs stay in the list until you click **Archive**. Choose **Archived** and then **Restore** to bring one back. Archiving affects only the local PR list and leaves event history and GitHub untouched. PRs closed without merging drop off the list.
 
