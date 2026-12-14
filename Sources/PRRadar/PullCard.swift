@@ -144,12 +144,12 @@ private struct ActivityLine: View {
     let open: () -> Void
     @State private var hovering = false
 
-    private var label: (symbol: String, title: String) {
+    private var symbol: String {
         switch row.latest.kind {
-        case .comment: return ("bubble.left", "Comment")
-        case .approval: return ("checkmark.circle", "Approval")
-        case .mention: return ("at", "Mention")
-        case .request: return ("person.badge.clock", "Review request")
+        case .comment: return "bubble.left"
+        case .approval: return "checkmark.circle"
+        case .mention: return "at"
+        case .request: return "person.badge.clock"
         }
     }
 
@@ -157,10 +157,10 @@ private struct ActivityLine: View {
         let event = row.latest
         Button(action: open) {
             HStack(spacing: 6) {
-                Image(systemName: label.symbol)
+                Image(systemName: symbol)
+                    .accessibilityLabel(Text(verbatim: event.kind.rawValue))
                     .frame(width: 15)
                     .foregroundStyle(.secondary)
-                Text(label.title).foregroundStyle(.secondary).fixedSize()
                 Text("@\(event.actor)").fontWeight(unread ? .semibold : .regular)
                     .lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 0)
