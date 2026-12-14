@@ -20,19 +20,19 @@ gh auth status --hostname github.com
 
 If you need to sign in first, run `gh auth login --hostname github.com`. PR Radar runs read-only queries through `gh` using its active account. Keep the same account active while monitoring. The app looks for `gh` in the standard Homebrew directories and on its PATH.
 
-The script builds and signs a local app bundle at `.build/PR Radar.app` and opens it. You can reopen the bundle directly or copy it to Applications. Quit the running app before rebuilding. Launch the bundle so macOS can associate notifications with PR Radar.
+The script builds and signs a local app bundle at `.build/PR Radar.app` and opens it. You can reopen the bundle directly or copy it to Applications. Before rebuilding, quit PR Radar using the power button in the footer or press ⌘Q with the panel open. Launch the bundle so macOS can associate notifications with PR Radar.
 
 ## Watch repositories
 
 1. Click the antenna icon in the menu bar. PR Radar has no Dock icon.
 2. Search the list of repositories you own or can access through organizations and collaborations. Repositories are sorted alphabetically by account, then by repository name. Check as many as you want. Filtering keeps your selections.
 3. Click **Save** to start watching. The Events tab starts with new activity. For a project outside the list, paste its GitHub URL or enter `owner/repo`, click **Add**, then **Save**.
-4. Allow notifications to get a macOS banner and a short two-note chime for each new event. Click the bell next to **Quit** to send a test notification. If alerts or sounds are off, use **Open Settings** to change them for PR Radar. The inbox still works when notifications are disabled.
+4. Allow notifications to get a macOS banner and a short two-note chime for each new event. Click the bell in the footer to send a test notification. If alerts or sounds are off, use **Open Settings** to change them for PR Radar. The inbox still works when notifications are disabled.
 5. Open **Repositories** to change your selection. Use the reload button to fetch the latest list. Unchecking a project and saving stops monitoring it and clears its local activity, PR list, and archive.
 
 ## Events and pull requests
 
-**Events** groups notifications by repository and PR. Each event type and actor appears once per card. Click the row to open the newest matching event and mark the group read. The menu bar counts individual unread events. Banners still link to individual events. **Mark all read** keeps the entries in the inbox. These actions only change local read status.
+**Events** groups notifications by repository and PR. Each event type and actor appears once per card. Click the row to open the newest matching event and mark the group read. The menu bar and the Events badge count individual unread events. Banners still link to individual events. **Mark all read** keeps the entries in the inbox. These actions only change local read status.
 
 **Pull Requests** includes PRs you authored, are assigned to, have been asked to review, or have reviewed. Cards are ordered by the latest event in the inbox, including merged PRs. PRs without a recorded event follow in order of their last GitHub update. Each row shows your role and the PR’s current status, including draft, review required, changes requested, approved, or merged. The review decision applies to the whole PR. Click a PR title to open it in GitHub.
 
@@ -44,7 +44,7 @@ The first check includes open work and merges from the past week. Merged PRs sta
 
 ## How checks work
 
-PR Radar checks on launch and waits a minute between scans. Click the refresh button to check sooner. It reads PR timelines and inline review comments, including activity on PRs merged or closed between checks. Each repository resumes from its last successful check after sleep, downtime, or an API error. A warning icon indicates a failed check. Open **Repositories** for details.
+PR Radar checks on launch and waits a minute between scans. Click the refresh button to check sooner. It reads PR timelines and inline review comments, including activity on PRs merged or closed between checks. Each repository resumes from its last successful check after sleep, downtime, or an API error. If a check fails, click the warning in the footer to see details in **Repositories**.
 
 The watchlist, PR list and archive, check times, and latest 100 matching events are stored in local macOS preferences. Entries include PR titles, authors of events, and links. Comment bodies are processed in memory. Private PR titles may appear in notification previews.
 
