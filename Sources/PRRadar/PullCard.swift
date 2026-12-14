@@ -40,8 +40,7 @@ private struct PullCard: View {
             }
             ForEach(stack.cards) { card in
                 if card.id != stack.cards.first?.id {
-                    StackDivider()
-                        .stroke(Color(nsColor: .separatorColor), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
+                    Color(nsColor: .separatorColor)
                         .frame(height: 2)
                         .accessibilityHidden(true)
                 }
@@ -50,15 +49,6 @@ private struct PullCard: View {
         }
         .background(Color(nsColor: .controlBackgroundColor), in: shape)
         .overlay(shape.strokeBorder(.primary.opacity(0.09)))
-    }
-}
-
-private struct StackDivider: Shape {
-    func path(in rect: CGRect) -> Path {
-        Path { path in
-            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        }
     }
 }
 
