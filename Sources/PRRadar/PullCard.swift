@@ -75,6 +75,7 @@ private struct RepositoryLabel: View {
 
 private struct PullSection: View {
     @ObservedObject var radar: Radar
+    @Environment(\.colorScheme) private var scheme
     let card: ActivityCard
     let stacked: Bool
     let showArchive: Bool
@@ -149,7 +150,8 @@ private struct PullSection: View {
     }
 
     private var heading: some View {
-        let number = Text("#\(String(card.number))").foregroundColor(.secondary)
+        let number = Text("#\(String(card.number))")
+            .foregroundColor(card.pull?.statusColor(in: scheme) ?? .secondary)
         return VStack(alignment: .leading, spacing: 7) {
             if !stacked {
                 HStack(spacing: 6) {
@@ -170,14 +172,11 @@ private struct PullSection: View {
     }
 }
 
-private struct StatusBadge: View {
-    let pull: PullRequest
-    @Environment(\.colorScheme) private var scheme
-
-    private var appearance: (symbol: String, color: NSColor) {
-        if pull.merged { return ("arrow.triangle.merge", .systemPurple) }
-        if pull.isDraft { return ("pencil", .systemGray) }
-        switch pull.reviewDecision {
+private extension PullRequest {
+    var statusStyle: (symbol: String, color: NSColor) {
+        if merged { return ("arrow.triangle.merge", .systemPurple) }
+        if isDraft { return ("pencil", .systemGray) }
+        switch reviewDecision {
         case "CHANGES_REQUESTED": return ("exclamationmark.circle", .systemOrange)
         case "APPROVED": return ("checkmark.circle", .systemGreen)
         case "REVIEW_REQUIRED": return ("clock", .systemIndigo)
@@ -185,15 +184,24 @@ private struct StatusBadge: View {
         }
     }
 
+    func statusColor(in scheme: ColorScheme) -> Color {
+        let ink = statusStyle.color.blended(withFraction: 0.4, of: scheme == .dark ? .white : .black)
+        return Color(nsColor: ink ?? .labelColor)
+    }
+}
+
+private struct StatusBadge: View {
+    let pull: PullRequest
+    @Environment(\.colorScheme) private var scheme
+
     var body: some View {
-        let style = appearance
-        let ink = style.color.blended(withFraction: 0.4, of: scheme == .dark ? .white : .black) ?? .labelColor
+        let style = pull.statusStyle
         HStack(spacing: 4) {
             Image(systemName: style.symbol)
             Text(pull.status)
         }
         .font(.system(size: 11, weight: .medium))
-        .foregroundStyle(Color(nsColor: ink))
+        .foregroundStyle(pull.statusColor(in: scheme))
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .background(Color(nsColor: style.color).opacity(0.11), in: Capsule())
