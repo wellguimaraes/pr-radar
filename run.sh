@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+swift build -c release --product PRRadar
+bin="$(swift build -c release --show-bin-path)"
+app="$PWD/.build/PR Radar.app"
+mkdir -p "$app/Contents/MacOS"
+cp Resources/Info.plist "$app/Contents/"
+cp "$bin/PRRadar" "$app/Contents/MacOS/PRRadar"
+codesign --force --sign - "$app"
+open "$app"

@@ -6,6 +6,7 @@ let package = Package(
     platforms: [.macOS(.v13)],
     targets: [
         .target(name: "RadarCore"),
+        .executableTarget(name: "PRRadar", dependencies: ["RadarCore"]),
         .testTarget(name: "RadarCoreTests", dependencies: ["RadarCore"])
     ]
 )
