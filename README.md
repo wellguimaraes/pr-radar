@@ -59,3 +59,7 @@ RADAR_TEST_REPO=owner/repo swift test
 ```
 
 Set `RADAR_EXPECT_LISTED=1` to also require the test repository to appear in the picker. The optional live test lists accessible repositories, checks your PRs, and reads the last three hours of activity without changing your watchlist or posting anything to GitHub.
+
+## Icons
+
+The app bundles [Lucide icons](https://github.com/lucide-icons/lucide/tree/bc51ac0a163097ffa144d17a99bde0e8c145f7fa/icons) as SVGs. See the [Lucide and Feather licenses](Resources/Lucide-LICENSE.txt).
