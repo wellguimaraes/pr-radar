@@ -25,11 +25,10 @@ struct Panel: View {
     @State private var panelHeight = heightForDisplay()
     private var repos: Bool { managing || radar.inbox.watches.isEmpty }
 
-    private static func heightForDisplay() -> CGFloat {
-        // Before the menu opens, the key window can belong to a different display.
-        let pointer = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { $0.frame.contains(pointer) } ?? NSScreen.main
-        return (screen?.visibleFrame.height ?? 1000) / 2
+    private static func heightForDisplay(_ screen: NSScreen? = nil) -> CGFloat {
+        // The Dock changes visibleFrame when it moves between displays.
+        let display = screen ?? NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main
+        return ((display?.frame.height ?? 1000) / 2).rounded()
     }
 
     var body: some View {
@@ -74,11 +73,11 @@ struct Panel: View {
         .onAppear { panelHeight = Self.heightForDisplay() }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
             if let screen = (note.object as? NSWindow)?.screen {
-                panelHeight = screen.visibleFrame.height / 2
+                panelHeight = Self.heightForDisplay(screen)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
-            panelHeight = NSApp.keyWindow?.screen.map { $0.visibleFrame.height / 2 } ?? Self.heightForDisplay()
+            panelHeight = Self.heightForDisplay(NSApp.keyWindow?.screen)
         }
         .task { await radar.checkNotifications() }
         .background(Color(nsColor: .windowBackgroundColor.withAlphaComponent(1)).ignoresSafeArea())
