@@ -41,8 +41,8 @@ private struct PullCard: View {
             ForEach(stack.cards) { card in
                 if card.id != stack.cards.first?.id {
                     StackDivider()
-                        .stroke(Color(nsColor: .separatorColor), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
-                        .frame(height: 1)
+                        .stroke(Color(nsColor: .separatorColor), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
+                        .frame(height: 2)
                         .accessibilityHidden(true)
                 }
                 PullSection(radar: radar, card: card, stacked: stacked, showArchive: showArchive)
