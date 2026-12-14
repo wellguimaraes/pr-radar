@@ -22,6 +22,10 @@ final class Radar: NSObject, ObservableObject, UNUserNotificationCenterDelegate 
     @Published private(set) var inbox = Inbox() {
         didSet { UserDefaults.standard.set(try? JSONEncoder().encode(inbox), forKey: Self.key) }
     }
+    private static let pullKey = "pullLists.v1"
+    @Published private(set) var lists: [String: PullList] = [:] {
+        didSet { UserDefaults.standard.set(try? JSONEncoder().encode(lists), forKey: Self.pullKey) }
+    }
     @Published private(set) var errors: [String: String] = [:]
     @Published private(set) var busy = false
     @Published private(set) var notificationWarning: String?
@@ -32,6 +36,10 @@ final class Radar: NSObject, ObservableObject, UNUserNotificationCenterDelegate 
         if let data = UserDefaults.standard.data(forKey: Self.key),
            let saved = try? JSONDecoder().decode(Inbox.self, from: data) {
             inbox = saved
+        }
+        if let data = UserDefaults.standard.data(forKey: Self.pullKey),
+           let saved = try? JSONDecoder().decode([String: PullList].self, from: data) {
+            lists = saved.filter { repo, _ in inbox.watches.contains { $0.id == repo } }
         }
         center.delegate = self
         Task {
@@ -51,6 +59,7 @@ final class Radar: NSObject, ObservableObject, UNUserNotificationCenterDelegate 
         next.watches += additions.sorted().map { Watch(repository: $0) }
         next.activity.removeAll { !selected.contains($0.repository) }
         next.unread.formIntersection(next.activity.map(\.id))
+        lists = lists.filter { selected.contains($0.key) }
         errors = errors.filter { selected.contains($0.key) }
         inbox = next
         if !additions.isEmpty {
@@ -84,7 +93,15 @@ final class Radar: NSObject, ObservableObject, UNUserNotificationCenterDelegate 
                     content.userInfo = ["url": event.url.absoluteString]
                     await deliver(content, id: event.id)
                 }
-            } catch { errors[watch.id] = error.localizedDescription }
+            } catch { errors[watch.id] = "Events: " + error.localizedDescription }
+            do {
+                let results = try await github.pullRequests(repository: watch.id, previous: lists[watch.id] ?? PullList())
+                // Apply to the current list so archiving during a check is preserved.
+                lists[watch.id, default: PullList()].update(results, checkedAt: start)
+            } catch {
+                errors[watch.id] = [errors[watch.id], "Pull requests: " + error.localizedDescription]
+                    .compactMap { $0 }.joined(separator: "\n")
+            }
         }
     }
 
@@ -128,6 +145,10 @@ final class Radar: NSObject, ObservableObject, UNUserNotificationCenterDelegate 
         } catch {
             notificationError = error.localizedDescription
         }
+    }
+
+    func archive(_ pull: PullRequest, repository: String, archived: Bool) {
+        lists[repository]?.setArchived(pull.id, archived)
     }
 
     func markAllRead() { inbox.unread.removeAll() }

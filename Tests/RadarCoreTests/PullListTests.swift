@@ -7,7 +7,7 @@ final class PullListTests: XCTestCase {
         func pr(_ state: String) -> PullRequest {
             PullRequest(id: "a", number: 1, title: "Example", url: URL(string: "https://github.com")!,
                         state: state, isDraft: false, reviewDecision: "APPROVED", updatedAt: now,
-                        roles: [.author, .assignee])
+                        roles: [.author, .assignee, .reviewed])
         }
         var list = PullList()
         list.update([pr("OPEN")], checkedAt: now)

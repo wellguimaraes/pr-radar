@@ -41,8 +41,9 @@ public struct PullRequest: Codable, Identifiable {
         if roles.contains(.author) { labels.append("Author") }
         if roles.contains(.assignee) { labels.append("Assignee") }
         if roles.contains(.requested) && !merged { labels.append("Review requested") }
-        else if roles.contains(.reviewed) { labels.append("Reviewed") }
-        else if roles.contains(.requested) { labels.append("Reviewer") }
+        else if !roles.contains(.author) && !roles.isDisjoint(with: [.reviewed, .requested]) {
+            labels.append("Reviewer")
+        }
         return labels.joined(separator: " · ")
     }
 }

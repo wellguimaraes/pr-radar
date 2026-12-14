@@ -20,6 +20,8 @@ struct PRRadarApp: App {
 
 struct Panel: View {
     @ObservedObject var radar: Radar
+    private enum Tab { case events, pulls }
+    @State private var tab: Tab = .events
     @State private var managing = false
     private var repos: Bool { managing || radar.inbox.watches.isEmpty }
 
@@ -39,8 +41,18 @@ struct Panel: View {
                 }
             }.padding(14)
             Divider()
+            if !repos {
+                Picker("View", selection: $tab) {
+                    Text("Events").tag(Tab.events)
+                    Text("Pull Requests").tag(Tab.pulls)
+                }
+                .labelsHidden().pickerStyle(.segmented)
+                .padding(.horizontal, 12).padding(.vertical, 8)
+            }
             if repos {
                 RepositoryPicker(radar: radar) { managing = false }
+            } else if tab == .pulls {
+                PullRequestList(radar: radar)
             } else if radar.inbox.activity.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: "tray").font(.largeTitle).foregroundStyle(.secondary)
@@ -84,7 +96,7 @@ struct Panel: View {
                     Text("Checked \(date, style: .time)").font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                if !radar.inbox.unread.isEmpty {
+                if tab == .events && !repos && !radar.inbox.unread.isEmpty {
                     Button("Mark all read", action: radar.markAllRead)
                 }
                 Button { Task { await radar.testNotification() } } label: {
