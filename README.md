@@ -7,6 +7,19 @@ PR Radar tracks GitHub pull requests from your macOS menu bar. You can watch any
 
 PR Radar ignores your own activity. An approval with a message produces one approval alert.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/events-dark.png">
+    <img src="docs/screenshots/events-light.png" width="360" alt="Events tab with three unread events across an approval, a review request, and a mention">
+  </picture>
+  &nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/pull-requests-dark.png">
+    <img src="docs/screenshots/pull-requests-light.png" width="360" alt="Pull Requests tab with two stacked PRs, a merged PR ready to archive, and a draft">
+  </picture>
+</p>
+<p align="center"><em>All screenshots use fictional accounts, repositories, and pull requests.</em></p>
+
 ## Install
 
 PR Radar runs on Apple Silicon and Intel Macs with macOS 13 or later.
@@ -23,6 +36,13 @@ To update, quit PR Radar with the power button in its panel, then replace the ap
 2. Browse **All** or search by account, repository name, or `owner/repo`. Accounts and repositories are sorted alphabetically. Click an account to collapse it, or use the reload button to refresh the list.
 3. Click a repository to select it. If it's missing, paste its GitHub URL or enter `owner/repo` and click **Add**.
 4. Review your choices under **Selected** and click **Save**. Allow notifications for banners and a short chime. The bell in the footer sends a test notification.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/repositories-dark.png">
+    <img src="docs/screenshots/repositories-light.png" width="360" alt="Repositories grouped by account, with four selected and the Save button enabled">
+  </picture>
+</p>
 
 **Events** starts collecting activity when you save a repository. On the first check, **Pull Requests** also shows your open PRs and those merged in the past week. It's normal for this tab to have cards while Events is still empty.
 
