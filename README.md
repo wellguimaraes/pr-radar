@@ -26,17 +26,23 @@ The script builds and signs a local app bundle at `.build/PR Radar.app` and open
 
 1. Click the antenna icon in the menu bar. PR Radar has no Dock icon.
 2. Search the list of repositories you own or can access through organizations and collaborations. Repositories are sorted alphabetically by account, then by repository name. Check as many as you want. Filtering keeps your selections.
-3. Click **Save** to start watching. Only new activity appears. For a project outside the list, paste its GitHub URL or enter `owner/repo`, click **Add**, then **Save**.
+3. Click **Save** to start watching. The Events tab starts with new activity. For a project outside the list, paste its GitHub URL or enter `owner/repo`, click **Add**, then **Save**.
 4. Allow notifications to get a macOS banner and a short two-note chime for each new event. Click the bell next to **Quit** to send a test notification. If alerts or sounds are off, use **Open Settings** to change them for PR Radar. The inbox still works when notifications are disabled.
-5. Open **Repositories** to change your selection. Use the reload button to fetch the latest list. Unchecking a project and saving stops monitoring it and clears its local activity.
+5. Open **Repositories** to change your selection. Use the reload button to fetch the latest list. Unchecking a project and saving stops monitoring it and clears its local activity, PR list, and archive.
 
-The menu bar shows the unread count. Click an entry or banner to open GitHub. **Mark all read** keeps the entries in the inbox. These actions only change local read status.
+## Events and pull requests
+
+**Events** shows individual notifications. The menu bar shows the unread count. Click an entry or banner to open GitHub. **Mark all read** keeps the entries in the inbox. These actions only change local read status.
+
+**Pull Requests** shows one row per PR across watched repositories. It includes PRs you authored, are assigned to, have been asked to review, or have reviewed. Open PRs appear first. Each row shows your role and the PR’s current status, including draft, review required, changes requested, approved, or merged. The review decision applies to the whole PR. Click the repository name or title to open it in GitHub.
+
+The first check includes open work and merges from the past week. Merged PRs stay in the list until you click **Archive**. Choose **Archived** and then **Restore** to bring one back. Archiving affects only the local PR list and leaves event history and GitHub untouched. PRs closed without merging drop off the list.
 
 ## How checks work
 
 PR Radar checks on launch and waits a minute between scans. Click the refresh button to check sooner. It reads PR timelines and inline review comments, including activity on PRs merged or closed between checks. Each repository resumes from its last successful check after sleep, downtime, or an API error. A warning icon indicates a failed check. Open **Repositories** for details.
 
-The watchlist, check times, and latest 100 matching entries are stored in local macOS preferences. Entries include PR titles, authors of events, and links. Comment bodies are processed in memory. Private PR titles may appear in notification previews.
+The watchlist, PR list and archive, check times, and latest 100 matching events are stored in local macOS preferences. Entries include PR titles, authors of events, and links. Comment bodies are processed in memory. Private PR titles may appear in notification previews.
 
 Mentions are matched as text, so quoted text and code can match too. Team requests, team mentions, and edits to old comments are outside the scope of the monitor. GitHub API limits and delays can affect delivery.
 
@@ -48,4 +54,4 @@ Run the offline tests with `swift test`. To also exercise the GitHub reader agai
 RADAR_TEST_REPO=owner/repo swift test
 ```
 
-Set `RADAR_EXPECT_LISTED=1` to also require the test repository to appear in the picker. The optional live test lists accessible repositories and reads the last three hours of activity without changing your watchlist or posting anything to GitHub.
+Set `RADAR_EXPECT_LISTED=1` to also require the test repository to appear in the picker. The optional live test lists accessible repositories, checks your PRs, and reads the last three hours of activity without changing your watchlist or posting anything to GitHub.
