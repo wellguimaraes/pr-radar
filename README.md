@@ -24,7 +24,7 @@ The script builds and signs a local app bundle at `.build/PR Radar.app` and open
 
 ## Watch repositories
 
-1. Click the antenna icon in the menu bar. PR Radar has no Dock icon.
+1. Click the radar icon in the menu bar. PR Radar has no Dock icon.
 2. Browse **All** repositories you own or can access through organizations and collaborations. Accounts and their repositories are sorted alphabetically. Click an account name to collapse or expand it. Search by account, repository name, or `owner/repo`.
 3. Click a row to select a repository. For a project outside the list, paste its GitHub URL or enter `owner/repo` and click **Add**. Filtering keeps your choices. Review them under **Selected**, then click **Save** to start watching. The Events tab starts with new activity.
 4. Allow notifications to get a macOS banner and a short two-note chime for each new event. Click the bell in the footer to send a test notification. If alerts or sounds are off, use **Open Settings** to change them for PR Radar. The inbox still works when notifications are disabled.

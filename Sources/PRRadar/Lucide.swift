@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Lucide: String, CaseIterable {
-    case archive, bell, check, circle, clock, inbox, layers, power, radar, radio, search
+    case archive, bell, check, circle, clock, inbox, layers, power, radar, search
     case atSign = "at-sign"
     case bookBookmark = "book-bookmark"
     case chevronDown = "chevron-down"
@@ -21,25 +21,30 @@ enum Lucide: String, CaseIterable {
     case user = "user-round"
     case userClock = "user-round-clock"
 
-    // MenuBarExtra uses the intrinsic size. Keep the original SVG size for panel artwork.
-    @MainActor private static let images: [Lucide: Image] = {
-        var result: [Lucide: Image] = [:]
+    @MainActor private static let images: [Lucide: NSImage] = {
+        var result: [Lucide: NSImage] = [:]
         for icon in allCases {
             guard let url = Bundle.main.url(forResource: icon.rawValue, withExtension: "svg"),
                   let source = NSImage(contentsOf: url) else {
                 assertionFailure("Missing Lucide icon: \(icon.rawValue)")
                 continue
             }
-            if icon == .radio || icon == .triangleAlert {
-                source.isTemplate = true
-                source.size = NSSize(width: 18, height: 18)
-            }
-            result[icon] = Image(nsImage: source).renderingMode(.template)
+            result[icon] = source
         }
         return result
     }()
 
-    @MainActor var image: Image? { Self.images[self] }
+    @MainActor var image: Image? {
+        Self.images[self].map { Image(nsImage: $0).renderingMode(.template) }
+    }
+
+    @MainActor var menuBarImage: Image? {
+        // MenuBarExtra uses the intrinsic size. Keep the panel's original SVG intact.
+        guard let source = Self.images[self]?.copy() as? NSImage else { return nil }
+        source.isTemplate = true
+        source.size = NSSize(width: 18, height: 18)
+        return Image(nsImage: source).renderingMode(.template)
+    }
 }
 
 struct LucideIcon: View {

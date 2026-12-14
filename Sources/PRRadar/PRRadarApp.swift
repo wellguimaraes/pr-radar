@@ -10,8 +10,8 @@ struct PRRadarApp: App {
             Panel(radar: radar)
         } label: {
             let count = radar.inbox.unread.count
-            let icon: Lucide = radar.errors.isEmpty ? .radio : .triangleAlert
-            if let image = icon.image {
+            let icon: Lucide = radar.errors.isEmpty ? .radar : .triangleAlert
+            if let image = icon.menuBarImage {
                 image.accessibilityLabel("PR Radar")
             } else {
                 Text("PR Radar")
