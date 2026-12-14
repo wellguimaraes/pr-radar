@@ -26,7 +26,6 @@ private struct PullCard: View {
     let showArchive: Bool
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         let stacked = stack.cards.count > 1
         VStack(alignment: .leading, spacing: 0) {
             if stacked, let first = stack.cards.first {
@@ -40,15 +39,55 @@ private struct PullCard: View {
             }
             ForEach(stack.cards) { card in
                 if card.id != stack.cards.first?.id {
-                    Color(nsColor: .separatorColor)
-                        .frame(height: 2)
+                    Color.clear
+                        .frame(height: 6)
+                        .anchorPreference(key: StackDividers.self, value: .center) { [$0] }
                         .accessibilityHidden(true)
                 }
                 PullSection(radar: radar, card: card, stacked: stacked, showArchive: showArchive)
             }
         }
-        .background(Color(nsColor: .controlBackgroundColor), in: shape)
-        .overlay(shape.strokeBorder(.primary.opacity(0.09)))
+        .backgroundPreferenceValue(StackDividers.self) { dividers in
+            GeometryReader { bounds in
+                TicketBackground(seams: dividers.map { bounds[$0].y })
+            }
+        }
+    }
+}
+
+private struct StackDividers: PreferenceKey {
+    static let defaultValue: [Anchor<CGPoint>] = []
+
+    static func reduce(value: inout [Anchor<CGPoint>], nextValue: () -> [Anchor<CGPoint>]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+private struct TicketBackground: View {
+    let seams: [CGFloat]
+
+    var body: some View {
+        Canvas { context, size in
+            let bounds = CGRect(origin: .zero, size: size).insetBy(dx: 0.5, dy: 0.5)
+            let card = RoundedRectangle(cornerRadius: 12, style: .continuous).path(in: bounds)
+            let notches = CGMutablePath()
+            var dashes = Path()
+            let radius: CGFloat = 8
+            for y in seams {
+                for x in [bounds.minX, bounds.maxX] {
+                    notches.addEllipse(in: CGRect(x: x - radius, y: y - radius, width: 2 * radius, height: 2 * radius))
+                }
+                dashes.move(to: CGPoint(x: 14, y: y))
+                dashes.addLine(to: CGPoint(x: size.width - 14, y: y))
+            }
+            let outline = seams.isEmpty ? card : Path(card.cgPath.subtracting(notches))
+            context.fill(outline, with: .color(Color(nsColor: .controlBackgroundColor)))
+            context.stroke(outline, with: .color(.primary.opacity(0.09)), lineWidth: 1)
+            context.stroke(dashes, with: .color(.primary.opacity(0.18)),
+                           style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [4, 5]))
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
