@@ -16,6 +16,15 @@ public struct ActivityCard: Identifiable {
     public var id: String { Self.key(repository, number) }
     public var url: URL? { pull?.url ?? URL(string: "https://github.com/\(repository)/pull/\(number)") }
 
+    public var titleParts: (prefix: String, summary: String) {
+        // Limit bare prefixes to common commit types so ordinary labels like "Note:" keep their weight.
+        let pattern = #"^(?:build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(?:\([^()]+\))?!?:(?= +\S)"#
+        guard let range = title.range(of: pattern, options: [.regularExpression, .caseInsensitive]) else {
+            return ("", title)
+        }
+        return (String(title[range]), String(title[range.upperBound...]))
+    }
+
     public var otherAuthor: String? {
         guard pull?.viewerDidAuthor != true, pull?.roles?.contains(.author) != true else { return nil }
         if let login = pull?.author?.login { return login }

@@ -198,6 +198,8 @@ private struct PullSection: View {
     private var heading: some View {
         let number = Text("#\(String(card.number))")
             .foregroundColor(card.pull?.statusColor(in: scheme) ?? .secondary)
+        let title = card.titleParts
+        let prefix = Text(verbatim: title.prefix).fontWeight(.regular)
         return VStack(alignment: .leading, spacing: 7) {
             if !stacked {
                 HStack(spacing: 6) {
@@ -206,7 +208,7 @@ private struct PullSection: View {
                     if let pull = card.pull { StatusBadge(pull: pull) }
                 }
             }
-            Text("\(number) \(card.title)")
+            Text("\(number) \(prefix)\(title.summary)")
                 .font(.system(size: 15, weight: .semibold))
                 .multilineTextAlignment(.leading)
                 .lineLimit(3)

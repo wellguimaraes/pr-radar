@@ -7,6 +7,24 @@ final class ActivityCardTests: XCTestCase {
                  date: Date(timeIntervalSince1970: Double(time)), url: URL(string: "https://github.com")!, kind: kind)
     }
 
+    func testConventionalTitlePrefixPreservesOriginalText() {
+        for (title, expected) in [
+            ("feat(APP-42): add search", "feat(APP-42):"),
+            ("fix: handle a timeout", "fix:"),
+            ("refactor(core/api)!:  remove v1: use v2", "refactor(core/api)!:"),
+            ("FEAT!: change defaults", "FEAT!:"),
+            ("Note: check settings", ""),
+            ("Update docs: fix: typo", ""),
+            ("fix(): missing scope", ""),
+            ("feat:missing space", ""),
+            ("chore: ", "")
+        ] {
+            let card = ActivityCard(repository: "a/b", number: 1, title: title, pull: nil, rows: [], archived: false)
+            XCTAssertEqual(card.titleParts.prefix, expected, title)
+            XCTAssertEqual(card.titleParts.prefix + card.titleParts.summary, title)
+        }
+    }
+
     func testGroupingIsScopedToPullKindAndActor() {
         let cards = ActivityCard.build(events: [
             event(4, "Sam", .comment), event(2, "sam", .comment), event(1, "sam", .approval),
