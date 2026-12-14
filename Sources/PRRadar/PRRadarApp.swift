@@ -51,8 +51,7 @@ struct Panel: View {
                 .padding(28)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                PullCardList(radar: radar, stacks: PullStack.group(radar.cards) { !$0.rows.isEmpty }, showArchive: false)
-                    .padding(.top, 9)
+                PullCardList(radar: radar, stacks: PullStack.group(radar.cards) { !$0.rows.isEmpty }, tab: .events)
             }
             if let warning = radar.notificationWarning {
                 HStack {

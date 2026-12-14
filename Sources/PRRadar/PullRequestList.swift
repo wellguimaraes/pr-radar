@@ -44,7 +44,7 @@ struct PullRequestList: View {
                     }
                 }.padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                PullCardList(radar: radar, stacks: stacks, showArchive: true)
+                PullCardList(radar: radar, stacks: stacks, tab: .pulls)
                     .id(archived)
             }
         }

@@ -4,17 +4,17 @@ import RadarCore
 struct PullCardList: View {
     @ObservedObject var radar: Radar
     let stacks: [PullStack]
-    let showArchive: Bool
+    let tab: PanelTab
 
     var body: some View {
         ShadowScrollView {
             LazyVStack(spacing: 10) {
                 ForEach(stacks) { stack in
-                    PullCard(radar: radar, stack: stack, showArchive: showArchive)
+                    PullCard(radar: radar, stack: stack, showArchive: tab == .pulls)
                 }
             }
             .padding(.horizontal, 12)
-            .padding(.top, 3)
+            .padding(.top, tab == .events ? 12 : 3)
             .padding(.bottom, 12)
         }
     }
