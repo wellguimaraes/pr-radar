@@ -24,7 +24,13 @@ struct RepositoryPicker: View {
     private var watched: [String] { radar.inbox.watches.map(\.id) }
     private var names: [String] {
         var seen = Set<String>()
-        return (watched + manual + available).filter { seen.insert($0.lowercased()).inserted }
+        return (watched + manual + available)
+            .filter { seen.insert($0.lowercased()).inserted }
+            .sorted { lhs, rhs in
+                let left = lhs.lowercased().split(separator: "/")
+                let right = rhs.lowercased().split(separator: "/")
+                return left.lexicographicallyPrecedes(right)
+            }
     }
     private var query: String { search.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var results: [String] {
