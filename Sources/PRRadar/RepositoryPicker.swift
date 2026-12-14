@@ -63,7 +63,7 @@ struct RepositoryPicker: View {
                 Text(error).font(.caption).foregroundStyle(.red)
             }
             let visible = results
-            ScrollView {
+            ShadowScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(visible, id: \.self) { name in
                         Toggle(isOn: Binding(

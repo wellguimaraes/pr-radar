@@ -7,7 +7,7 @@ struct PullCardList: View {
     let showArchive: Bool
 
     var body: some View {
-        ScrollView {
+        ShadowScrollView {
             LazyVStack(spacing: 10) {
                 ForEach(cards) { card in
                     PullCard(radar: radar, card: card, showArchive: showArchive)
