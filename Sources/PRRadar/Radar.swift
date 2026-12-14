@@ -24,7 +24,8 @@ final class Radar: NSObject, ObservableObject, UNUserNotificationCenterDelegate 
     }
     @Published private(set) var errors: [String: String] = [:]
     @Published private(set) var busy = false
-    @Published private(set) var muted = false
+    @Published private(set) var notificationWarning: String?
+    @Published private(set) var notificationError: String?
 
     override init() {
         super.init()
@@ -54,7 +55,7 @@ final class Radar: NSObject, ObservableObject, UNUserNotificationCenterDelegate 
         inbox = next
         if !additions.isEmpty {
             Task {
-                _ = try? await center.requestAuthorization(options: [.alert, .sound])
+                await checkNotifications(request: true)
                 await refresh()
             }
         }
@@ -64,7 +65,7 @@ final class Radar: NSObject, ObservableObject, UNUserNotificationCenterDelegate 
         guard !busy, !inbox.watches.isEmpty else { return }
         busy = true
         defer { busy = false }
-        muted = await center.notificationSettings().authorizationStatus == .denied
+        await checkNotifications()
         for index in inbox.watches.indices {
             let start = Date()
             let watch = inbox.watches[index]
@@ -80,11 +81,52 @@ final class Radar: NSObject, ObservableObject, UNUserNotificationCenterDelegate 
                     content.title = "\(event.kind.rawValue) · @\(event.actor)"
                     content.subtitle = "\(event.repository) #\(event.number)"
                     content.body = event.title
-                    content.sound = .default
                     content.userInfo = ["url": event.url.absoluteString]
-                    try? await center.add(UNNotificationRequest(identifier: event.id, content: content, trigger: nil))
+                    await deliver(content, id: event.id)
                 }
             } catch { errors[watch.id] = error.localizedDescription }
+        }
+    }
+
+    func checkNotifications(request: Bool = false) async {
+        var settings = await center.notificationSettings()
+        if settings.authorizationStatus == .notDetermined {
+            guard request else { return }
+            do {
+                _ = try await center.requestAuthorization(options: [.alert, .sound])
+                settings = await center.notificationSettings()
+            } catch {
+                notificationError = error.localizedDescription
+                return
+            }
+        }
+        if settings.authorizationStatus == .denied {
+            notificationWarning = "Notifications are off"
+        } else if settings.alertSetting == .disabled || settings.alertStyle == .none {
+            notificationWarning = "Banners are off"
+        } else if settings.soundSetting == .disabled {
+            notificationWarning = "Notification sounds are off"
+        } else {
+            notificationWarning = nil
+        }
+    }
+
+    func testNotification() async {
+        await checkNotifications(request: true)
+        let content = UNMutableNotificationContent()
+        content.title = "PR Radar"
+        content.body = "Test notification for new pull request activity."
+        await deliver(content, id: "test")
+    }
+
+    private func deliver(_ content: UNMutableNotificationContent, id: String) async {
+        guard await center.notificationSettings().authorizationStatus != .denied else { return }
+        content.sound = UNNotificationSound(named: UNNotificationSoundName("Radar.wav"))
+        do {
+            try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+            notificationError = nil
+        } catch {
+            notificationError = error.localizedDescription
         }
     }
 

@@ -64,9 +64,19 @@ struct Panel: View {
                 Button("Check failed for \(radar.errors.count) repositories · View details") { managing = true }
                     .buttonStyle(.link).padding(8)
             }
-            if radar.muted {
-                Text("Banners are off in System Settings → Notifications.")
-                    .font(.caption).foregroundStyle(.secondary).padding(8)
+            if let warning = radar.notificationWarning {
+                HStack {
+                    Text(warning)
+                    Button("Open Settings") {
+                        if let id = Bundle.main.bundleIdentifier,
+                           let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(id)") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }.buttonStyle(.link)
+                }.font(.caption).padding(8)
+            }
+            if let error = radar.notificationError {
+                Text(error).font(.caption).foregroundStyle(.red).padding(8)
             }
             Divider()
             HStack {
@@ -77,12 +87,16 @@ struct Panel: View {
                 if !radar.inbox.unread.isEmpty {
                     Button("Mark all read", action: radar.markAllRead)
                 }
+                Button { Task { await radar.testNotification() } } label: {
+                    Image(systemName: "bell")
+                }.help("Send a test notification with sound")
                 Button("Quit") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
             }.padding(12)
         }
         // MenuBarExtra keeps its window height when switching views.
         // Let each screen fill that window and scroll its own content.
         .frame(width: 380, height: 500)
+        .task { await radar.checkNotifications() }
         .background(Color(nsColor: .windowBackgroundColor.withAlphaComponent(1)).ignoresSafeArea())
     }
 
