@@ -64,7 +64,7 @@ Each card shows your role, the PR author when it's someone else, and the current
 
 **Stacked PRs** share one card in both tabs. When one PR targets another PR's branch in the same repository, the base PR appears first, with a dashed divider between them. The most recent visible activity determines where the stack appears. PRs that simply target the same default branch stay separate. If GitHub retargets a PR after a merge, the grouping follows the new branch relationship. Ambiguous matches stay separate.
 
-Merged PRs stay in the list until you click **Archive**. Choose **Archived** and then **Restore** to bring one back. Archiving affects only the local PR list and leaves event history and GitHub untouched. PRs closed without merging drop off the list.
+Merged PRs stay in the list until you click **Archive**. Choose **Archived** and then **Restore** to bring one back. Archiving also hides the PR's events from **Events** and the unread count. Restoring it brings them back. GitHub is untouched, and new activity on an archived PR still sends a notification. PRs closed without merging drop off the list.
 
 ## How checks work
 
