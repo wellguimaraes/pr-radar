@@ -14,6 +14,7 @@ public struct ActivityCard: Identifiable {
     public let rows: [EventRow]
     public let archived: Bool
     public var id: String { Self.key(repository, number) }
+    public var showsInEvents: Bool { !archived && !rows.isEmpty }
     public var url: URL? { pull?.url ?? URL(string: "https://github.com/\(repository)/pull/\(number)") }
 
     public var titleParts: (prefix: String, summary: String) {

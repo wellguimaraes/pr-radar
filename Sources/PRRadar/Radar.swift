@@ -155,12 +155,19 @@ final class Radar: NSObject, ObservableObject, UNUserNotificationCenterDelegate 
         ActivityCard.build(events: inbox.activity, lists: lists)
     }
 
+    /// Unread events the Events tab can show. Events on archived PRs keep their state for a restore.
+    var unread: Set<String> {
+        cards.filter(\.showsInEvents).flatMap(\.rows)
+            .reduce(into: Set()) { $0.formUnion($1.ids) }
+            .intersection(inbox.unread)
+    }
+
     func open(_ row: EventRow) {
         inbox.unread.subtract(row.ids)
         open(row.latest.id, url: row.latest.url)
     }
 
-    func markAllRead() { inbox.unread.removeAll() }
+    func markAllRead() { inbox.unread.subtract(unread) }
 
     func open(_ id: String, url: URL) {
         guard url.scheme == "https", url.host == "github.com" else { return }

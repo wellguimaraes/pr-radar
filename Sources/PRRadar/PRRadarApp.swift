@@ -9,7 +9,7 @@ struct PRRadarApp: App {
         MenuBarExtra {
             Panel(radar: radar)
         } label: {
-            let count = radar.inbox.unread.count
+            let count = radar.unread.count
             let icon: Lucide = radar.errors.isEmpty ? .radar : .triangleAlert
             if let image = icon.menuBarImage {
                 image.accessibilityLabel("PR Radar")
@@ -44,7 +44,7 @@ struct Panel: View {
                 RepositoryPicker(radar: radar) { managing = false }
             } else if tab == .pulls {
                 PullRequestList(radar: radar)
-            } else if radar.inbox.activity.isEmpty {
+            } else if !radar.cards.contains(where: \.showsInEvents) {
                 VStack(spacing: 8) {
                     LucideIcon(.inbox, size: .emptyState).foregroundStyle(.secondary)
                     Text("No new activity").font(.headline)
@@ -54,7 +54,7 @@ struct Panel: View {
                 .padding(28)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                PullCardList(radar: radar, stacks: PullStack.group(radar.cards) { !$0.rows.isEmpty }, tab: .events)
+                PullCardList(radar: radar, stacks: PullStack.group(radar.cards, showing: \.showsInEvents), tab: .events)
             }
             if let warning = radar.notificationWarning {
                 HStack {

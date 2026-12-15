@@ -63,6 +63,22 @@ final class ActivityCardTests: XCTestCase {
         XCTAssertNil(ActivityCard.build(events: [comment], lists: [:]).first?.otherAuthor)
     }
 
+    func testArchivedPullsLeaveEventsUntilRestored() {
+        var list = PullList()
+        list.update([PullRequest(id: "pr", number: 1, title: "Title", url: URL(string: "https://github.com")!,
+                                 state: "MERGED", isDraft: false, reviewDecision: nil, updatedAt: Date())],
+                    checkedAt: Date())
+        func visible() -> [Int] {
+            ActivityCard.build(events: [event(2, "sam", .comment), event(1, "sam", .mention, number: 2)],
+                               lists: ["a/b": list]).filter(\.showsInEvents).map(\.number)
+        }
+        XCTAssertEqual(visible(), [1, 2])
+        list.setArchived("pr", true)
+        XCTAssertEqual(visible(), [2])
+        list.setArchived("pr", false)
+        XCTAssertEqual(visible(), [1, 2])
+    }
+
     func testNewestEventWinsRegardlessOfMergeOrUpdateDate() {
         var list = PullList()
         let pulls = (1...4).map { number in

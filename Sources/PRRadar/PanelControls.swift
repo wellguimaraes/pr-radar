@@ -58,7 +58,7 @@ struct PanelHeader: View {
                     LucideIcon(item == .events ? .inbox : .gitPullRequest)
                         .accessibilityHidden(true)
                     Text(item.rawValue)
-                    let unread = radar.inbox.unread.count
+                    let unread = radar.unread.count
                     if item == .events && unread > 0 {
                         Text("\(unread)")
                             .font(.system(size: 11, weight: .semibold).monospacedDigit())
@@ -141,7 +141,7 @@ struct PanelFooter: View {
     var body: some View {
         HStack(spacing: 4) {
             Spacer(minLength: 0)
-            if showingEvents && !radar.inbox.unread.isEmpty {
+            if showingEvents && !radar.unread.isEmpty {
                 Button(action: radar.markAllRead) {
                     HStack(spacing: 5) {
                         LucideIcon(.check)
